@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tetris — GitHub Pages</title>
+  
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <div class="board-card">
+      <div class="topbar">
+        <div class="title">Tetris</div>
+        <div>
+          <button class="btn" id="pauseBtn">Pause (<span class="kbd">P</span>)</button>
+          <button class="btn" id="resetBtn">Reset (<span class="kbd">R</span>)</button>
+        </div>
+      </div>
+      <div class="board">
+        <canvas id="game" width="360" height="720" aria-label="Tetris board" role="img"></canvas>
+      </div>
+      <div class="footer">Controls: <span class="kbd">←</span>/<span class="kbd">→</span> move, <span class="kbd">↑</span> rotate, <span class="kbd">↓</span> soft drop, <span class="kbd">Space</span> hard drop, <span class="kbd">C</span> hold, <span class="kbd">P</span> pause, <span class="kbd">R</span> reset.</div>
+
+      <div class="overlay" id="startOverlay">
+        <div>
+          <h2>Ready to Stack?</h2>
+          <p>Press <span class="kbd">Space</span> or tap Start to begin.</p>
+          <button class="btn" id="startBtn">Start</button>
+        </div>
+      </div>
+
+      <div class="overlay" id="gameOverOverlay" style="display:none">
+        <div>
+          <h2>Game Over</h2>
+          <p>Your score: <span id="finalScore">0</span></p>
+          <button class="btn" id="againBtn">Play Again</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-grid">
+        <div class="stat"><h3>Score</h3><div class="value" id="score">0</div></div>
+        <div class="stat"><h3>Level</h3><div class="value" id="level">1</div></div>
+        <div class="stat"><h3>Lines</h3><div class="value" id="lines">0</div></div>
+        <div class="stat"><h3>Speed</h3><div class="value" id="speed">1x</div></div>
+      </div>
+
+      <div class="panel">
+        <h3>Next</h3>
+        <div id="next" class="mini" aria-label="Next tetromino preview"></div>
+      </div>
+      <div class="panel">
+        <h3>Hold (<span class="kbd">C</span>)</h3>
+        <div id="hold" class="mini" aria-label="Held tetromino preview"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Touch Controls</h3>
+        <div class="controls">
+          <button id="btnLeft">◀</button>
+          <button id="btnRotate">⟲</button>
+          <button id="btnRight">▶</button>
+          <button id="btnDown">Soft Drop</button>
+          <button id="btnDrop">Hard Drop</button>
+          <button id="btnHold">Hold</button>
+          <button id="btnPause" class="wide">Pause / Resume</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

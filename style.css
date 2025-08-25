@@ -1,0 +1,231 @@
+:root {
+  --bg: #0b1020;
+  --panel: #121a33;
+  --accent: #7dd3fc;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+  --danger: #ef4444;
+  --ok: #34d399;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell,
+    Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  color: var(--text);
+  background: radial-gradient(
+    1200px 800px at 70% -10%,
+    #1b2a57 0%,
+    var(--bg) 45%
+  );
+  display: grid;
+  place-items: center;
+}
+.wrap {
+  width: min(100vw, 1100px);
+  gap: 16px;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .wrap {
+    grid-template-columns: 1fr;
+    max-width: 680px;
+  }
+}
+
+.board-card,
+.side-card {
+  background: linear-gradient(180deg, #0c142e, #0b1226);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+
+.board-card {
+  padding: 16px;
+}
+.board {
+  display: grid;
+  place-items: center;
+  background: #0a0f22;
+  border-radius: 12px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.side-card {
+  padding: 16px;
+}
+.side-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: 1fr 1fr;
+}
+.stat {
+  background: #0c1636;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+}
+.stat h3 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.stat .value {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.panel {
+  margin-top: 12px;
+  background: #0c1636;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 12px;
+}
+.panel h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.mini {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  width: 112px;
+  height: 112px;
+  background: #0a0f22;
+  padding: 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+.mini div {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 4px;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.controls button {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #0e1840;
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.controls button:active {
+  transform: translateY(1px);
+}
+.controls .wide {
+  grid-column: span 3;
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.8em;
+  padding: 0.2em 0.4em;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: #0f1a3f;
+  font-weight: 700;
+  font-size: 0.9em;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.title {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+.btn {
+  appearance: none;
+  border: 0;
+  background: #18245c;
+  color: white;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(4, 7, 17, 0.72);
+  border-radius: 16px;
+  text-align: center;
+  padding: 24px;
+}
+.overlay h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+.overlay p {
+  margin: 6px 0;
+  color: var(--muted);
+}
+.overlay .btn {
+  margin-top: 12px;
+}
+.blink {
+  animation: blink 1s steps(2, end) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.footer {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.footer code {
+  background: #0f1a3f;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
