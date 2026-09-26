@@ -1,74 +1,221 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tetris - Henglong Loeung</title>
-  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Tetris Neo</title>
+  <meta name="description" content="A sleek, playable Tetris game with smooth controls and animations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="wrap">
-    <div class="board-card">
-      <div class="topbar">
-        <div class="title">Tetris</div>
-        <div>
-          <button class="btn" id="pauseBtn">Pause (<span class="kbd">P</span>)</button>
-          <button class="btn" id="resetBtn">Reset (<span class="kbd">R</span>)</button>
+  <!-- Dynamic Futuristic Cyber Space Background -->
+  <canvas id="bgCanvas" class="bg-canvas"></canvas>
+
+  <div class="game-container">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="header-left">
+        <h1 class="logo">Tetris <span class="logo-neo">NEO</span></h1>
+      </div>
+      <div class="header-right">
+        <button id="btnSound" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+        <button id="btnPause" class="icon-btn" aria-label="Pause Game" title="Pause Game (P or Esc)">
+          <svg id="iconPause" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
+            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
+          </svg>
+          <svg id="iconPlay" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
+            <polygon points="6 4 20 12 6 20"></polygon>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile / Touch Top Summary Bar -->
+    <div class="mobile-stats-bar">
+      <div class="m-stat-box">
+        <span class="m-stat-label">HOLD</span>
+        <canvas id="mobileHoldCanvas" width="56" height="42"></canvas>
+      </div>
+      <div class="m-stat-center">
+        <div class="m-stat-item">
+          <span class="m-stat-label">SCORE</span>
+          <span class="m-stat-value" id="mScore">0</span>
+        </div>
+        <div class="m-stat-sub">
+          <span>LVL <strong id="mLevel">1</strong></span>
+          <span>LINES <strong id="mLines">0</strong></span>
+          <span id="mComboBadge" style="display: none; color: #ffd000; font-weight: 800;">🔥 <strong id="mComboVal">0</strong></span>
         </div>
       </div>
-      <div class="board">
-        <canvas id="game" width="360" height="720" aria-label="Tetris board" role="img"></canvas>
+      <div class="m-stat-box">
+        <span class="m-stat-label">NEXT</span>
+        <canvas id="mobileNextCanvas" width="56" height="42"></canvas>
       </div>
-      <div class="footer">Controls: <span class="kbd">←</span>/<span class="kbd">→</span> move, <span class="kbd">↑</span> rotate, <span class="kbd">↓</span> soft drop, <span class="kbd">Space</span> hard drop, <span class="kbd">C</span> hold, <span class="kbd">P</span> pause, <span class="kbd">R</span> reset.</div>
+    </div>
 
-      <div class="overlay" id="startOverlay">
-        <div>
-          <h2>Ready to Stack?</h2>
-          <p>Press <span class="kbd">Space</span> or tap Start to begin.</p>
-          <button class="btn" id="startBtn">Start</button>
+    <!-- Main Game Area -->
+    <div class="game-main">
+      <!-- Left Panel (Desktop) -->
+      <aside class="side-panel left-panel">
+        <div class="card hold-card">
+          <div class="card-title">HOLD</div>
+          <div class="canvas-wrap">
+            <canvas id="holdCanvas" width="130" height="95"></canvas>
+          </div>
+          <div class="shortcut-hint">Press <strong>C</strong></div>
+        </div>
+        <div class="card stats-card">
+          <div class="stat-group">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-value" id="scoreVal">0</span>
+          </div>
+          <div class="stat-group">
+            <span class="stat-label">HIGH SCORE</span>
+            <span class="stat-value highlight" id="bestVal">0</span>
+          </div>
+          <div class="stat-group combo-group" id="comboGroup" style="display: none;">
+            <span class="stat-label">COMBO CHAIN</span>
+            <span class="stat-value combo-val" id="comboVal">0</span>
+          </div>
+          <div id="b2bBadge" class="b2b-active-badge" style="display: none;">B2B ACTIVE x1.5</div>
+        </div>
+      </aside>
+
+      <!-- Center Board -->
+      <div class="board-container" id="boardContainer">
+        <canvas id="boardCanvas"></canvas>
+
+        <!-- Overlays -->
+        <div class="modal-overlay" id="startOverlay">
+          <div class="modal-card">
+            <h2 class="modal-title">Tetris <span class="logo-neo">NEO</span></h2>
+            <p class="modal-desc">Classic line-clearing puzzle</p>
+            <div class="controls-guide">
+              <div class="guide-row"><span>← / → or A / D</span><span>Move</span></div>
+              <div class="guide-row"><span>↑ or W / X</span><span>Rotate</span></div>
+              <div class="guide-row"><span>↓ or S</span><span>Soft Drop</span></div>
+              <div class="guide-row"><span>Space</span><span>Hard Drop</span></div>
+              <div class="guide-row"><span>C / Shift</span><span>Hold</span></div>
+            </div>
+            <button id="btnStart" class="btn btn-primary">START GAME</button>
+          </div>
+        </div>
+
+        <div class="modal-overlay" id="pauseOverlay" style="display: none;">
+          <div class="modal-card">
+            <h2 class="modal-title">PAUSED</h2>
+            <p class="modal-desc">System suspended</p>
+            <button id="btnResume" class="btn btn-primary">RESUME</button>
+            <button id="btnRestartP" class="btn btn-secondary">RESTART</button>
+          </div>
+        </div>
+
+        <div class="modal-overlay" id="gameOverOverlay" style="display: none;">
+          <div class="modal-card">
+            <h2 class="modal-title">GAME OVER</h2>
+            <div id="newBestBadge" class="new-best-badge" style="display: none;">NEW HIGH SCORE!</div>
+            <div class="go-score-box">
+              <div class="go-stat"><span class="go-lbl">SCORE</span><span class="go-val" id="goScore">0</span></div>
+              <div class="go-stat"><span class="go-lbl">LINES</span><span class="go-val" id="goLines">0</span></div>
+              <div class="go-stat"><span class="go-lbl">LEVEL</span><span class="go-val" id="goLevel">1</span></div>
+            </div>
+            <button id="btnPlayAgain" class="btn btn-primary">PLAY AGAIN</button>
+          </div>
         </div>
       </div>
 
-      <div class="overlay" id="gameOverOverlay" style="display:none">
-        <div>
-          <h2>Game Over</h2>
-          <p>Your score: <span id="finalScore">0</span></p>
-          <button class="btn" id="againBtn">Play Again</button>
+      <!-- Right Panel (Desktop) -->
+      <aside class="side-panel right-panel">
+        <div class="card next-card">
+          <div class="card-title">NEXT</div>
+          <div class="next-canvas-wrap">
+            <canvas id="nextCanvas0" width="130" height="95"></canvas>
+            <canvas id="nextCanvas1" width="105" height="72"></canvas>
+            <canvas id="nextCanvas2" width="105" height="72"></canvas>
+          </div>
+        </div>
+        <div class="card level-card">
+          <div class="stat-group">
+            <span class="stat-label">LEVEL</span>
+            <span class="stat-value" id="levelVal">1</span>
+          </div>
+          <div class="stat-group">
+            <span class="stat-label">LINES</span>
+            <span class="stat-value" id="linesVal">0</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Nintendo Handheld Style Touch Controller -->
+    <div class="nintendo-controller" id="nintendoController">
+      <!-- Left: Cross D-Pad -->
+      <div class="controller-dpad-section">
+        <div class="dpad-cross" id="dpadCross">
+          <button id="dpadUp" class="dpad-btn dpad-up" aria-label="Up (Inactive)">
+            <span class="dpad-arrow">▲</span>
+          </button>
+          <button id="dpadLeft" class="dpad-btn dpad-left" aria-label="Move Left">
+            <span class="dpad-arrow">◄</span>
+          </button>
+          <div class="dpad-center"></div>
+          <button id="dpadRight" class="dpad-btn dpad-right" aria-label="Move Right">
+            <span class="dpad-arrow">►</span>
+          </button>
+          <button id="dpadDown" class="dpad-btn dpad-down" aria-label="Soft Drop">
+            <span class="dpad-arrow">▼</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Center: SELECT (Hold) & START (Pause) -->
+      <div class="controller-middle-section">
+        <div class="pill-buttons-wrap">
+          <div class="pill-btn-col">
+            <button id="btnSelectHold" class="pill-btn" aria-label="Hold Piece (Select)"></button>
+            <span class="pill-label">HOLD</span>
+          </div>
+          <div class="pill-btn-col">
+            <button id="btnStartPause" class="pill-btn" aria-label="Pause Game (Start)"></button>
+            <span class="pill-label">PAUSE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Action Buttons with generous ergonomic clearance -->
+      <div class="controller-actions-section">
+        <div class="action-buttons-cluster">
+          <button id="btnHardDrop" class="action-btn btn-drop" aria-label="Hard Drop">
+            <span class="btn-letter">DROP</span>
+          </button>
+          <button id="btnActionB" class="action-btn btn-b" aria-label="Rotate CCW (B)">
+            <span class="btn-letter">B</span>
+            <span class="btn-sub">↺</span>
+          </button>
+          <button id="btnActionA" class="action-btn btn-a" aria-label="Rotate CW (A)">
+            <span class="btn-letter">A</span>
+            <span class="btn-sub">↻</span>
+          </button>
         </div>
       </div>
     </div>
 
-    <div class="side-card">
-      <div class="side-grid">
-        <div class="stat"><h3>Score</h3><div class="value" id="score">0</div></div>
-        <div class="stat"><h3>Level</h3><div class="value" id="level">1</div></div>
-        <div class="stat"><h3>Lines</h3><div class="value" id="lines">0</div></div>
-        <div class="stat"><h3>Speed</h3><div class="value" id="speed">1x</div></div>
-      </div>
-
-      <div class="panel">
-        <h3>Next</h3>
-        <div id="next" class="mini" aria-label="Next tetromino preview"></div>
-      </div>
-      <div class="panel">
-        <h3>Hold (<span class="kbd">C</span>)</h3>
-        <div id="hold" class="mini" aria-label="Held tetromino preview"></div>
-      </div>
-
-      <div class="panel">
-        <h3>Touch Controls</h3>
-        <div class="controls">
-          <button id="btnLeft">◀</button>
-          <button id="btnRotate">⟲</button>
-          <button id="btnRight">▶</button>
-          <button id="btnDown">Soft Drop</button>
-          <button id="btnDrop">Hard Drop</button>
-          <button id="btnHold">Hold</button>
-          <button id="btnPause" class="wide">Pause / Resume</button>
-        </div>
-      </div>
-    </div>
+    <!-- Toast message for line clears and level ups -->
+    <div id="toastNotification" class="toast-notification"></div>
   </div>
 
   <script src="script.js"></script>
