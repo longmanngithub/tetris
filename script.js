@@ -423,12 +423,20 @@
   // ── 3. MAIN GAME CLASS ───────────────────────────────────────────────────
   class TetrisGame {
     constructor() {
-      // 1. Detect touch device / device without keyboard
-      const isTouch = ('ontouchstart' in window) ||
-                      (navigator.maxTouchPoints > 0) ||
-                      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
-      if (isTouch) {
-        document.body.classList.add('touch-device');
+      // 1. Detect physical keyboard device vs pure touch / mobile device
+      const hasFinePointer = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+      const hasHover = window.matchMedia && window.matchMedia('(hover: hover)').matches;
+      const hasCoarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+      const hasTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+
+      // Desktops / laptops with mouse/trackpad and physical keyboard: hide controller
+      if (hasFinePointer && hasHover && !hasCoarse) {
+        document.body.classList.add('has-keyboard');
+        document.body.classList.remove('no-keyboard');
+      } else {
+        // Pure touch, mobile, or iPad without keyboard: show controller
+        document.body.classList.add('no-keyboard');
+        document.body.classList.remove('has-keyboard');
       }
 
       // 2. Get DOM references
@@ -436,9 +444,9 @@
       this.boardCtx = this.boardCanvas.getContext('2d');
 
       this.holdCanvas = document.getElementById('holdCanvas');
-      this.holdCtx = this.holdCanvas.getContext('2d');
+      this.holdCtx = this.holdCanvas ? this.holdCanvas.getContext('2d') : null;
       this.mobileHoldCanvas = document.getElementById('mobileHoldCanvas');
-      this.mobileHoldCtx = this.mobileHoldCanvas.getContext('2d');
+      this.mobileHoldCtx = this.mobileHoldCanvas ? this.mobileHoldCanvas.getContext('2d') : null;
 
       this.nextCanvases = [
         document.getElementById('nextCanvas0'),
@@ -446,7 +454,7 @@
         document.getElementById('nextCanvas2')
       ];
       this.mobileNextCanvas = document.getElementById('mobileNextCanvas');
-      this.mobileNextCtx = this.mobileNextCanvas.getContext('2d');
+      this.mobileNextCtx = this.mobileNextCanvas ? this.mobileNextCanvas.getContext('2d') : null;
 
       // UI stats elements
       this.scoreEl = document.getElementById('scoreVal');
@@ -570,59 +578,68 @@
       return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
     }
 
-    // ─── Responsive Board Sizing (Guaranteed Zero Overlap & Smaller Mobile Canvas) ────────
+    // ─── Responsive Board Sizing (Screen Centered & Maximized for All Devices) ──
     resize() {
       const container = document.getElementById('boardContainer');
-      const gameMain = document.querySelector('.game-main');
+      const gameMain = document.querySelector('.game-main-stage') || document.querySelector('.game-main');
       if (!container || !gameMain) return;
 
-      const isTouch = ('ontouchstart' in window) ||
-                      (navigator.maxTouchPoints > 0) ||
-                      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
-                      document.body.classList.contains('touch-device');
-      const isMobile = window.innerWidth <= 600;
-      const isTablet = (window.innerWidth > 600 && window.innerWidth <= 1024) || (isTouch && window.innerWidth > 600);
+      const winW = window.innerWidth;
+      const winH = window.innerHeight;
 
-      const topBar = document.querySelector('.top-stat-bar');
+      const topBar = document.querySelector('.top-scoreboard-bar');
+      const subBar = document.querySelector('.sub-controls-bar');
       const controller = document.getElementById('nintendoController');
+      const crownEl = document.querySelector('.board-cyber-crown');
+      const baseEl = document.querySelector('.board-cyber-base');
+      const isControllerVisible = controller && window.getComputedStyle(controller).display !== 'none';
 
-      let topH = topBar ? topBar.offsetHeight : 70;
-      let ctrlH = 0;
-      if (controller && window.getComputedStyle(controller).display !== 'none') {
-        ctrlH = controller.offsetHeight || (isTablet ? 220 : 165);
+      let externalH = 0;
+      if (topBar && window.getComputedStyle(topBar).display !== 'none') {
+        externalH += topBar.offsetHeight;
       }
+      if (subBar && window.getComputedStyle(subBar).display !== 'none') {
+        externalH += subBar.offsetHeight;
+      }
+      if (isControllerVisible) {
+        externalH += controller.offsetHeight;
+      }
+      const crownH = crownEl ? crownEl.offsetHeight : (winW < 540 ? 18 : 28);
+      const baseH = baseEl ? baseEl.offsetHeight : (winW < 540 ? 11 : 16);
 
-      // Reserve space for top stat bar, controller, container margins/paddings
-      const paddingAndGaps = (isMobile ? 18 : 28);
-      const totalReservedH = topH + ctrlH + paddingAndGaps;
-      const maxAvailH = Math.max(160, window.innerHeight - totalReservedH);
+      // Realistic margin & padding clearance (no clipping, maximizes canvas)
+      const clearance = winW < 540 ? 6 : (isControllerVisible ? 12 : 18);
+      externalH += clearance + crownH + baseH;
 
-      // Mobile canvas sizing: User requested "make the canvas a bit smaller"
-      // Cap height to ~44% of viewport on phone and ~48% on tablet
-      let availH = maxAvailH;
-      if (isMobile) {
-        availH = Math.min(availH, window.innerHeight * 0.44, 380);
-      } else if (isTablet) {
-        availH = Math.min(availH, window.innerHeight * 0.48, 520);
+      // Vertical space genuinely available for the board canvas
+      const maxCanvasH = Math.max(160, winH - externalH);
+
+      // Width calculation accounting for attached HOLD and NEXT flanks + gaps + borders
+      let flankW;
+      if (winW < 360) {
+        flankW = 126;
+      } else if (winW < 380) {
+        flankW = 152;
+      } else if (winW < 414) {
+        flankW = 164;
+      } else if (winW < 540) {
+        flankW = 176;
+      } else if (winW < 800) {
+        flankW = 196;
       } else {
-        availH = Math.min(availH, window.innerHeight * 0.68, 680);
+        flankW = 230;
       }
-      availH = Math.max(160, availH);
+      const sideMargin = winW < 540 ? 6 : 14;
+      const maxCanvasW = Math.max(100, winW - flankW - sideMargin);
 
-      // Width calculation accounting for flanking panels
-      const flankW = isMobile ? 62 : (isTablet ? 100 : 120);
-      const flankGaps = (isMobile ? 16 : 28);
-      const availW = Math.max(80, window.innerWidth - (flankW * 2 + flankGaps));
+      // Calculate maximum integer cell size fitting both width and height constraints
+      const maxCellFromH = Math.floor(maxCanvasH / ROWS);
+      const maxCellFromW = Math.floor(maxCanvasW / COLS);
+      
+      // Upper limit on cellPx so it never looks ridiculously huge on massive 4K monitors (cap at 46px)
+      const maxCellCap = winW >= 1200 ? 46 : 42;
+      this.cellPx = Math.max(10, Math.min(maxCellFromH, maxCellFromW, maxCellCap));
 
-      // Calculate board dimensions preserving 1:2 ratio (10 cols, 20 rows)
-      let h = availH;
-      let w = Math.floor(h / 2);
-      if (w > availW) {
-        w = availW;
-        h = w * 2;
-      }
-
-      this.cellPx = Math.max(8, Math.floor(h / ROWS));
       this.boardWidth = this.cellPx * COLS;
       this.boardHeight = this.cellPx * ROWS;
 
@@ -633,19 +650,52 @@
       this.boardCanvas.style.height = this.boardHeight + 'px';
       this.boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Setup mini canvases inside flank panels
-      const miniW = isMobile ? 56 : (isTablet ? 86 : 96);
-      const miniH = isMobile ? 44 : (isTablet ? 64 : 72);
-      const subMiniW = isMobile ? 48 : (isTablet ? 74 : 82);
-      const subMiniH = isMobile ? 36 : (isTablet ? 54 : 60);
+      if (crownEl) {
+        crownEl.style.width = this.boardWidth + 'px';
+      }
+      if (baseEl) {
+        baseEl.style.width = this.boardWidth + 'px';
+      }
 
-      this.setupMiniCanvas(this.holdCanvas, miniW, miniH);
-      this.setupMiniCanvas(this.mobileHoldCanvas, miniW, miniH);
-      this.setupMiniCanvas(this.mobileNextCanvas, miniW, miniH);
+      // Sizing mini canvases (HOLD on left flank, 3 NEXT pieces on right flank)
+      // Generously sized for mobile so pieces are prominent, crisp, and easily visible
+      let holdW, holdH, next0W, next0H, next1W, next1H;
+      if (winW >= 800) {
+        // Desktop / Large screen
+        holdW = 88; holdH = 68;
+        next0W = 88; next0H = 66;
+        next1W = 76; next1H = 54;
+      } else if (winW >= 540) {
+        // iPad / Tablet view
+        holdW = 76; holdH = 58;
+        next0W = 76; next0H = 56;
+        next1W = 64; next1H = 46;
+      } else if (winW >= 414) {
+        // Large mobile phone (iPhone Plus/Pro Max, Galaxy Ultra)
+        holdW = 64; holdH = 50;
+        next0W = 64; next0H = 48;
+        next1W = 52; next1H = 36;
+      } else if (winW >= 380) {
+        // Standard mobile phone (iPhone 12/13/14/15/16)
+        holdW = 58; holdH = 46;
+        next0W = 58; next0H = 44;
+        next1W = 48; next1H = 34;
+      } else if (winW >= 360) {
+        // Compact phone (iPhone SE, Galaxy 360px)
+        holdW = 52; holdH = 40;
+        next0W = 52; next0H = 38;
+        next1W = 44; next1H = 32;
+      } else {
+        // Ultra-compact phone (< 360px)
+        holdW = 44; holdH = 34;
+        next0W = 44; next0H = 32;
+        next1W = 36; next1H = 26;
+      }
 
-      if (this.nextCanvases[0]) this.setupMiniCanvas(this.nextCanvases[0], miniW, miniH);
-      if (this.nextCanvases[1]) this.setupMiniCanvas(this.nextCanvases[1], subMiniW, subMiniH);
-      if (this.nextCanvases[2]) this.setupMiniCanvas(this.nextCanvases[2], subMiniW, subMiniH);
+      if (this.holdCanvas) this.setupMiniCanvas(this.holdCanvas, holdW, holdH);
+      if (this.nextCanvases[0]) this.setupMiniCanvas(this.nextCanvases[0], next0W, next0H);
+      if (this.nextCanvases[1]) this.setupMiniCanvas(this.nextCanvases[1], next1W, next1H);
+      if (this.nextCanvases[2]) this.setupMiniCanvas(this.nextCanvases[2], next1W, next1H);
 
       this.drawPreviews();
     }
@@ -1112,7 +1162,7 @@
 
       if (this.combo > 0) {
         const comboTitle = this.combo >= 4
-          ? `MEGA COMBO x${this.combo + 1}! 🔥`
+          ? `MEGA COMBO x${this.combo + 1}!`
           : `${this.combo + 1}x COMBO!`;
         this.spawnFloatingScore(comboTitle, this.boardWidth / 2, avgY - 24, '#ffd000', 1.3);
         this.showToast(comboTitle);
@@ -1521,6 +1571,28 @@
       }
       ctx.restore();
 
+      // 3b. Holographic Matrix Grid Dots (Themed from Screenshot 2)
+      ctx.save();
+      const dotBaseR = Math.max(1.3, s * 0.055);
+      const timeSec = this.animTime * 0.0028;
+      for (let y = 0; y < ROWS; y++) {
+        const boardGridY = y + BUFFER;
+        for (let x = 0; x < COLS; x++) {
+          if (!this.grid[boardGridY][x]) {
+            const cx = (x + 0.5) * s;
+            const cy = (y + 0.5) * s;
+            // Soft undulating cyan stardust wave
+            const wave = Math.sin(timeSec + x * 0.45 + y * 0.35);
+            const alpha = 0.22 + 0.09 * wave;
+            ctx.fillStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(cx, cy, dotBaseR + 0.25 * wave, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
       // 4. Hard drop laser beams
       for (let i = this.dropBeams.length - 1; i >= 0; i--) {
         const beam = this.dropBeams[i];
@@ -1713,10 +1785,14 @@
 
       const pw = maxC - minC + 1;
       const ph = maxR - minR + 1;
-      // Adaptive cell sizing and padding for flank panels
-      const pad = width < 70 ? 8 : 14;
-      const maxCs = width < 70 ? 14 : 24;
-      const cs = Math.min(Math.floor((width - pad) / pw), Math.floor((height - pad) / ph), maxCs);
+      // Responsive padding ensuring piece fills preview box prominently, crisply, and legibly on mobile
+      const padX = width < 48 ? 3 : (width < 68 ? 5 : 7);
+      const padY = height < 38 ? 3 : (height < 58 ? 5 : 7);
+      const cs = Math.min(
+        Math.floor((width - padX * 2) / pw),
+        Math.floor((height - padY * 2) / ph),
+        26
+      );
 
       const baseOffsetX = Math.floor((width - pw * cs) / 2) - minC * cs;
       const baseOffsetY = Math.floor((height - ph * cs) / 2) - minR * cs;
@@ -1730,13 +1806,13 @@
       for (let r = 0; r < sz; r++) {
         for (let c = 0; c < sz; c++) {
           if (mat[r][c]) {
-            const bx = baseOffsetX + c * cs + 1.5;
-            const by = baseOffsetY + r * cs + 1.5;
-            const bs = cs - 3;
+            const bx = baseOffsetX + c * cs + 1.2;
+            const by = baseOffsetY + r * cs + 1.2;
+            const bs = Math.max(3, cs - 2.4);
 
             ctx.fillStyle = data.color;
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(bx, by, bs, bs, 3);
+            if (ctx.roundRect) ctx.roundRect(bx, by, bs, bs, Math.min(3, Math.max(1, bs * 0.18)));
             else ctx.rect(bx, by, bs, bs);
             ctx.fill();
 
@@ -1746,11 +1822,11 @@
             miniTop.addColorStop(0.4, 'rgba(255, 255, 255, 0.80)');
             miniTop.addColorStop(1, 'rgba(255, 255, 255, 0.40)');
             ctx.fillStyle = miniTop;
-            ctx.fillRect(bx + 1, by + 1, bs - 2, 2.2);
+            ctx.fillRect(bx + 1, by + 1, bs - 2, Math.max(1.2, bs * 0.18));
 
             // Left specular edge
             ctx.fillStyle = 'rgba(255, 255, 255, 0.70)';
-            ctx.fillRect(bx + 1, by + 1, 1.8, bs - 2);
+            ctx.fillRect(bx + 1, by + 1, Math.max(1, bs * 0.14), bs - 2);
 
             // Inner core glow (increased brightness)
             ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
@@ -1758,7 +1834,7 @@
 
             // Pure white sparkle dot at corner
             ctx.fillStyle = '#ffffff';
-            ctx.fillRect(bx + 1.5, by + 1.5, 1.5, 1.5);
+            ctx.fillRect(bx + 1.2, by + 1.2, Math.max(1, bs * 0.12), Math.max(1, bs * 0.12));
           }
         }
       }
@@ -1770,56 +1846,56 @@
       const t = this.nextTransitionTimer;
       const ease = 1 - Math.pow(t, 2); // 0 -> 1 smooth ease-out
 
-      // Hold Piece (Desktop)
-      const holdW = parseInt(this.holdCanvas.style.width, 10) || 130;
-      const holdH = parseInt(this.holdCanvas.style.height, 10) || 95;
-      const holdPop = this.holdFlash > 0 ? (0.90 + 0.10 * (1 - this.holdFlash)) : 1.0;
-      this.drawMiniPiece(this.holdCtx, this.holdPieceType, holdW, holdH, { isHold: true, scale: holdPop });
+      // Hold Piece (Flank)
+      if (this.holdCanvas && this.holdCtx) {
+        const holdW = parseInt(this.holdCanvas.style.width, 10) || this.holdCanvas.width;
+        const holdH = parseInt(this.holdCanvas.style.height, 10) || this.holdCanvas.height;
+        const holdPop = this.holdFlash > 0 ? (0.90 + 0.10 * (1 - this.holdFlash)) : 1.0;
+        this.drawMiniPiece(this.holdCtx, this.holdPieceType, holdW, holdH, { isHold: true, scale: holdPop });
+      }
 
-      // Hold Piece (Mobile)
-      const mHoldW = parseInt(this.mobileHoldCanvas.style.width, 10) || 56;
-      const mHoldH = parseInt(this.mobileHoldCanvas.style.height, 10) || 42;
-      this.drawMiniPiece(this.mobileHoldCtx, this.holdPieceType, mHoldW, mHoldH, { isHold: true, scale: holdPop });
+      if (this.mobileHoldCanvas && this.mobileHoldCtx) {
+        const mHoldW = parseInt(this.mobileHoldCanvas.style.width, 10) || 52;
+        const mHoldH = parseInt(this.mobileHoldCanvas.style.height, 10) || 40;
+        const holdPop = this.holdFlash > 0 ? (0.90 + 0.10 * (1 - this.holdFlash)) : 1.0;
+        this.drawMiniPiece(this.mobileHoldCtx, this.holdPieceType, mHoldW, mHoldH, { isHold: true, scale: holdPop });
+      }
 
-      // Next pieces (Desktop)
+      // Next pieces (Stacked in right flank)
       if (this.nextQueue.length >= 3) {
-        // Slot 0 (Main Next piece): slides up from below into its primary slot
         const cv0 = this.nextCanvases[0];
         if (cv0) {
-          const w0 = parseInt(cv0.style.width, 10) || 130;
-          const h0 = parseInt(cv0.style.height, 10) || 95;
-          const shiftY0 = (1 - ease) * (h0 * 0.18);
+          const w0 = parseInt(cv0.style.width, 10) || cv0.width;
+          const h0 = parseInt(cv0.style.height, 10) || cv0.height;
+          const shiftY0 = (1 - ease) * 14;
           const scale0 = 0.92 + 0.08 * ease;
           const alpha0 = 0.65 + 0.35 * ease;
           this.drawMiniPiece(cv0.getContext('2d'), this.nextQueue[0], w0, h0, { shiftY: shiftY0, scale: scale0, alpha: alpha0 });
         }
 
-        // Slot 1: slides up into position
         const cv1 = this.nextCanvases[1];
         if (cv1) {
-          const w1 = parseInt(cv1.style.width, 10) || 105;
-          const h1 = parseInt(cv1.style.height, 10) || 72;
-          const shiftY1 = (1 - ease) * (h1 * 0.16);
+          const w1 = parseInt(cv1.style.width, 10) || cv1.width;
+          const h1 = parseInt(cv1.style.height, 10) || cv1.height;
+          const shiftY1 = (1 - ease) * 10;
           const alpha1 = 0.75 + 0.25 * ease;
           this.drawMiniPiece(cv1.getContext('2d'), this.nextQueue[1], w1, h1, { shiftY: shiftY1, alpha: alpha1 });
         }
 
-        // Slot 2: fades in and slides up from below
         const cv2 = this.nextCanvases[2];
         if (cv2) {
-          const w2 = parseInt(cv2.style.width, 10) || 105;
-          const h2 = parseInt(cv2.style.height, 10) || 72;
-          const shiftY2 = (1 - ease) * (h2 * 0.15);
+          const w2 = parseInt(cv2.style.width, 10) || cv2.width;
+          const h2 = parseInt(cv2.style.height, 10) || cv2.height;
+          const shiftY2 = (1 - ease) * 8;
           const scale2 = 0.85 + 0.15 * ease;
-          const alpha2 = 0.25 + 0.75 * ease;
+          const alpha2 = 0.35 + 0.65 * ease;
           this.drawMiniPiece(cv2.getContext('2d'), this.nextQueue[2], w2, h2, { shiftY: shiftY2, scale: scale2, alpha: alpha2 });
         }
       }
 
-      // Next piece (Mobile)
-      if (this.nextQueue.length > 0) {
-        const mNextW = parseInt(this.mobileNextCanvas.style.width, 10) || 56;
-        const mNextH = parseInt(this.mobileNextCanvas.style.height, 10) || 42;
+      if (this.mobileNextCanvas && this.mobileNextCtx && this.nextQueue.length > 0) {
+        const mNextW = parseInt(this.mobileNextCanvas.style.width, 10) || 52;
+        const mNextH = parseInt(this.mobileNextCanvas.style.height, 10) || 40;
         const mShiftY = (1 - ease) * 10;
         const mScale = 0.90 + 0.10 * ease;
         this.drawMiniPiece(this.mobileNextCtx, this.nextQueue[0], mNextW, mNextH, { shiftY: mShiftY, scale: mScale });
@@ -1908,6 +1984,31 @@
         soundOff.style.display = enabled ? 'none' : 'block';
       });
 
+      // Keyboard presence detection:
+      // When ANY physical key is pressed, we know 100% that a keyboard is active
+      window.addEventListener('keydown', () => {
+        if (!document.body.classList.contains('has-keyboard')) {
+          document.body.classList.add('has-keyboard');
+          document.body.classList.remove('no-keyboard');
+          this.resize();
+        }
+      }, { passive: true });
+
+      // Controller manual toggle button
+      const btnToggle = document.getElementById('btnToggleGamepad');
+      if (btnToggle) {
+        btnToggle.addEventListener('click', () => {
+          if (document.body.classList.contains('has-keyboard')) {
+            document.body.classList.remove('has-keyboard');
+            document.body.classList.add('no-keyboard');
+          } else {
+            document.body.classList.remove('no-keyboard');
+            document.body.classList.add('has-keyboard');
+          }
+          this.resize();
+        });
+      }
+
       // Keyboard Controls
       window.addEventListener('keydown', (e) => this.onKeyDown(e));
       window.addEventListener('keyup', (e) => this.onKeyUp(e));
@@ -1919,6 +2020,15 @@
       this.bindTouchButton('btnHardDrop', () => this.hardDrop());
       this.bindTouchButton('btnSelectHold', () => this.hold());
       this.bindTouchButton('btnStartPause', () => this.togglePause());
+
+      // Direct tap on HOLD flank box
+      const flankHoldEl = document.querySelector('.flank-hold');
+      if (flankHoldEl) {
+        flankHoldEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          this.hold();
+        });
+      }
 
       // Touch Gestures on the Board
       this.bindBoardGestures();
@@ -1944,10 +2054,33 @@
 
       let currentActiveId = null;
 
-      const updateTouch = (x, y) => {
-        const el = document.elementFromPoint(x, y);
-        const btn = el ? el.closest('.dpad-btn') : null;
-        const newId = btn ? btn.id : null;
+      const updateTouch = (clientX, clientY) => {
+        const rect = cross.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+
+        let newId = null;
+        // Central dead zone: 16% of cross width
+        const deadZone = rect.width * 0.16;
+        // Generous outer boundary: 75% of cross width for forgiving thumb rolls
+        const maxRadius = rect.width * 0.75;
+
+        if (dist >= deadZone && dist <= maxRadius) {
+          const angle = Math.atan2(dy, dx); // 0 = right, PI/2 = down, -PI/2 = up, PI/-PI = left
+          
+          if (angle > Math.PI * 0.25 && angle < Math.PI * 0.75) {
+            newId = 'dpadDown';
+          } else if (Math.abs(angle) > Math.PI * 0.75) {
+            newId = 'dpadLeft';
+          } else if (Math.abs(angle) < Math.PI * 0.25) {
+            newId = 'dpadRight';
+          } else {
+            newId = 'dpadUp';
+          }
+        }
 
         if (newId !== currentActiveId) {
           // Deactivate previous direction
@@ -1962,7 +2095,7 @@
           currentActiveId = newId;
           if (newId && buttons[newId]) {
             if (newId !== 'dpadUp') {
-              this.vibrate(8);
+              this.vibrate(10);
               this.sound.resume();
             }
             buttons[newId].action();
@@ -2009,6 +2142,7 @@
           btn.addEventListener('click', (e) => {
             e.preventDefault();
             if (id !== 'dpadUp') {
+              this.vibrate(10);
               this.sound.resume();
               buttons[id].action();
             }
@@ -2023,7 +2157,8 @@
 
       btn.addEventListener('touchstart', (e) => {
         e.preventDefault();
-        this.vibrate(10);
+        const vibDuration = btnId === 'btnHardDrop' ? 20 : 12;
+        this.vibrate(vibDuration);
         this.sound.resume();
         btn.classList.add('pressed');
         action();
@@ -2044,6 +2179,8 @@
 
       btn.addEventListener('click', (e) => {
         e.preventDefault();
+        const vibDuration = btnId === 'btnHardDrop' ? 20 : 12;
+        this.vibrate(vibDuration);
         this.sound.resume();
         action();
       });
@@ -2264,6 +2401,26 @@
         });
       }
 
+      // Generate distant cyberpunk skyline buildings across horizon
+      this.skylineBuildings = [];
+      const numBldgs = 24;
+      for (let i = 0; i < numBldgs; i++) {
+        const bw = 24 + Math.random() * 38;
+        const bh = 22 + Math.random() * 65;
+        const hasSpire = Math.random() > 0.45;
+        const spireH = hasSpire ? (8 + Math.random() * 22) : 0;
+        const beaconType = Math.random() > 0.5 ? 'cyan' : 'red';
+        this.skylineBuildings.push({
+          xNorm: i / numBldgs + (Math.random() - 0.5) * 0.02,
+          w: bw,
+          h: bh,
+          hasSpire,
+          spireH,
+          beaconType,
+          seed: Math.random()
+        });
+      }
+
       // Visibility handling to conserve CPU / battery
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
@@ -2334,8 +2491,48 @@
       ctx.fillStyle = grad2;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. Perspective Cyberspace Horizon Grid
+      // 1b. Distant Cyberpunk Megacity Horizon Silhouette & Synthwave Aura
       const horizonY = h * 0.52;
+      ctx.save();
+      const hSunGrad = ctx.createRadialGradient(w * 0.5, horizonY, 10, w * 0.5, horizonY, w * 0.45);
+      hSunGrad.addColorStop(0, 'rgba(0, 240, 255, 0.10)');
+      hSunGrad.addColorStop(0.35, 'rgba(217, 70, 239, 0.06)');
+      hSunGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = hSunGrad;
+      ctx.fillRect(0, Math.max(0, horizonY - 100), w, 100);
+
+      // Render skyline towers along horizon
+      if (this.skylineBuildings) {
+        for (const b of this.skylineBuildings) {
+          const bx = b.xNorm * w;
+          const by = horizonY - b.h;
+          // Dark building silhouette
+          ctx.fillStyle = 'rgba(5, 10, 22, 0.85)';
+          ctx.fillRect(bx, by, b.w, b.h);
+          // Neon roof cap
+          ctx.fillStyle = 'rgba(0, 240, 255, 0.35)';
+          ctx.fillRect(bx, by, b.w, 1.2);
+
+          // Antenna spire & blinking beacon
+          if (b.hasSpire) {
+            ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bx + b.w / 2, by);
+            ctx.lineTo(bx + b.w / 2, by - b.spireH);
+            ctx.stroke();
+
+            const bAlpha = 0.4 + 0.6 * Math.sin(time * 0.004 + b.seed * 10);
+            ctx.fillStyle = b.beaconType === 'cyan' ? `rgba(0, 240, 255, ${bAlpha})` : `rgba(244, 63, 94, ${bAlpha})`;
+            ctx.beginPath();
+            ctx.arc(bx + b.w / 2, by - b.spireH, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+      ctx.restore();
+
+      // 2. Perspective Cyberspace Horizon Grid
       const gridHeight = h - horizonY;
       const numLines = 14;
       const progress = (time * 0.00035) % 1;

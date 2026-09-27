@@ -48,10 +48,11 @@ html, body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background-color: var(--bg-color);
-  background-image: var(--bg-gradient);
+  overscroll-behavior: none;
+  background-color: #060913;
+  background-image: radial-gradient(circle at 50% 12%, #0e1b36 0%, #060913 75%);
   color: var(--text-main);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   user-select: none;
   -webkit-user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -75,51 +76,63 @@ html, body {
   flex-direction: column;
   height: 100vh;
   height: 100dvh; /* dynamic viewport height */
-  max-width: 1200px;
+  width: 100%;
+  max-width: 1050px; /* Takes full advantage of large screens! */
   margin: 0 auto;
-  padding: 8px 18px;
+  padding: max(6px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
   position: relative;
   z-index: 1;
   overflow: hidden;
-  transition: padding 0.3s var(--ease-io);
+  box-sizing: border-box;
+  gap: 3px;
 }
 
-/* ── Top Stat Bar (Inspired by Reference UI: LINES, LEVEL, SCORE) ──────── */
-.top-stat-bar {
+/* ── Top Scoreboard Bar (Matches Screenshot 100%) ──────────────────────── */
+.top-scoreboard-bar {
   display: flex;
   align-items: stretch;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
-  max-width: 600px;
-  margin: 0 auto 5px;
+  max-width: 620px;
+  margin: 0 auto 1px;
+  padding: 2px 4px 4px;
   flex-shrink: 0;
   position: relative;
-  z-index: 10;
+  z-index: 5;
+  box-sizing: border-box;
 }
 
-.stat-card {
-  background: linear-gradient(180deg, #0e1c3e 0%, #081126 100%);
-  border: 2px solid #1e3a8a;
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 14px rgba(0, 0, 0, 0.5);
+body.has-keyboard .top-scoreboard-bar,
+body.has-keyboard .sub-controls-bar {
+  max-width: 760px;
+}
+
+.stat-pill {
+  background: linear-gradient(180deg, #0e1832 0%, #070d1e 100%);
+  border: 2px solid #1d4ed8;
+  border-radius: 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   padding: 5px 10px;
-  position: relative;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: transform 0.2s var(--ease-io), border-color 0.2s var(--ease-io);
 }
 
-.stat-card-lines, .stat-card-level {
-  flex: 1;
-  min-width: 68px;
+.stat-pill:hover {
+  border-color: #2563eb;
 }
 
-.stat-card-label {
+.lines-pill, .level-pill {
+  flex: 1;
+  min-width: 70px;
+}
+
+.pill-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
   color: #38bdf8;
@@ -127,104 +140,97 @@ html, body {
   margin-bottom: 2px;
 }
 
-.stat-card-value {
+.pill-number {
   font-family: 'Orbitron', monospace;
   font-size: 21px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
   color: #ffffff;
-  line-height: 1.1;
-  text-shadow: 0 0 10px rgba(56, 189, 248, 0.4);
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+/* Slanted SCORE Box with crisp white border, high-score crown & current score (Matches Screenshot 100%) */
+.score-slanted-pill {
+  flex: 1.45;
+  min-width: 140px;
+  background: linear-gradient(180deg, #122146 0%, #0a1226 100%);
+  border: 3px solid #ffffff;
+  border-radius: 12px;
+  transform: rotate(-3.5deg) translateY(-2px);
+  box-shadow: -2px 6px 0px rgba(5, 10, 25, 0.95), 0 8px 24px rgba(0, 216, 246, 0.45), 0 0 16px rgba(0, 150, 255, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  padding: 6px 12px;
+  position: relative;
+  z-index: 6;
+  transition: transform 0.2s var(--ease-io), box-shadow 0.2s var(--ease-io);
+}
+
+.score-slanted-pill:hover {
+  transform: rotate(-3.5deg) translateY(-4px) scale(1.02);
+  box-shadow: -2px 8px 0px rgba(5, 10, 25, 0.95), 0 12px 28px rgba(0, 216, 246, 0.6), 0 0 22px rgba(0, 240, 255, 0.5);
+}
+
+.score-high-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  line-height: 1;
+  margin-bottom: 2px;
+}
+
+.crown-icon {
+  display: inline-block;
+  vertical-align: middle;
+  filter: drop-shadow(0 0 4px rgba(255, 208, 0, 0.6));
+  flex-shrink: 0;
+}
+
+.high-score-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 12px;
+  font-weight: 800;
+  color: #ffd000;
+  letter-spacing: 0.05em;
+  text-shadow: 0 0 8px rgba(255, 208, 0, 0.4);
+}
+
+.score-current-val {
+  font-family: 'Orbitron', monospace;
+  font-size: 23px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
   transition: transform 0.2s var(--ease-io);
 }
 
-.stat-card-value.pulse {
+.score-current-val.pulse {
   animation: statPulse 0.28s var(--ease-io);
 }
 
 @keyframes statPulse {
   0% { transform: scale(1); }
-  50% { transform: scale(1.15); color: #fff; }
+  50% { transform: scale(1.14); color: #fff; }
   100% { transform: scale(1); }
 }
 
-.stat-card-score {
-  flex: 1.6;
-  min-width: 150px;
-  background: linear-gradient(180deg, #132454 0%, #091330 100%);
-  border: 2px solid #3b82f6;
-  box-shadow: 0 0 16px rgba(59, 130, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 6px 18px rgba(0, 0, 0, 0.55);
-}
-
-.score-best-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 1px;
-}
-
-.crown-icon {
-  font-size: 12px;
-  line-height: 1;
-  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.7));
-}
-
-.best-score-text {
-  font-family: 'Orbitron', monospace;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--amber);
-  letter-spacing: 0.04em;
-  text-shadow: 0 0 8px rgba(251, 191, 36, 0.4);
-}
-
-.score-current-row {
+.combo-pill-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-}
-
-.current-score-text {
-  font-family: 'Orbitron', monospace;
-  font-size: 22px;
-  font-weight: 900;
-  font-variant-numeric: tabular-nums;
-  color: #ffffff;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-  text-shadow: 0 0 12px rgba(255, 255, 255, 0.5);
-  transition: transform 0.2s var(--ease-io);
-}
-
-.current-score-text.pulse {
-  animation: statPulse 0.28s var(--ease-io);
-}
-
-.stat-badges-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  position: absolute;
-  bottom: -9px;
-  z-index: 5;
-}
-
-.combo-pill {
+  gap: 4px;
+  background: rgba(255, 208, 0, 0.15);
+  border: 1px solid rgba(255, 208, 0, 0.4);
+  border-radius: 999px;
+  padding: 1px 6px;
+  margin-top: 2px;
   font-family: 'Orbitron', monospace;
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: #f59e0b;
-  color: #000;
-  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.5);
-  animation: comboPop 0.22s var(--ease-io);
-}
-
-@keyframes comboPop {
-  0% { transform: scale(1.2); filter: brightness(1.4); }
-  100% { transform: scale(1); filter: brightness(1); }
+  color: #ffd000;
 }
 
 .b2b-active-badge {
@@ -232,169 +238,735 @@ html, body {
   font-family: 'Orbitron', monospace;
   font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, rgba(255, 208, 0, 0.9), rgba(245, 158, 11, 0.95));
-  color: #000;
-  box-shadow: 0 2px 8px rgba(255, 208, 0, 0.5);
+  letter-spacing: 0.1em;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, rgba(255, 208, 0, 0.22), rgba(245, 158, 11, 0.28));
+  border: 1px solid rgba(255, 208, 0, 0.55);
+  color: #ffd000;
+  box-shadow: 0 0 10px rgba(255, 208, 0, 0.35);
+  margin-top: 2px;
+  text-align: center;
+  animation: b2bPulse 1.2s infinite alternate var(--ease-io);
 }
 
-.top-controls {
+@keyframes b2bPulse {
+  0% { transform: scale(0.97); opacity: 0.85; }
+  100% { transform: scale(1.03); opacity: 1; }
+}
+
+/* ── Sub-Controls Bar (Square Pause & Controls flush under LINES) ───────── */
+.sub-controls-bar {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 620px;
+  margin: 1px auto 4px;
+  padding: 0 4px;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
-.top-control-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-sm);
-  background: linear-gradient(180deg, #131f42 0%, #0a1226 100%);
-  border: 1.5px solid #1e3a8a;
+.sub-controls-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.square-control-btn {
+  width: 36px;
+  height: 36px;
+  background: linear-gradient(180deg, #101e40 0%, #0a1126 100%);
+  border: 2px solid #2563eb;
+  border-radius: 8px;
   color: #38bdf8;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4);
-  transition: all 0.2s var(--ease-io);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: all 0.18s var(--ease-io);
+  padding: 0;
 }
 
-.top-control-btn:hover {
-  border-color: var(--cyan);
-  color: var(--cyan);
-  box-shadow: 0 0 10px rgba(0, 240, 255, 0.35);
+.square-control-btn:hover {
+  border-color: #38bdf8;
+  color: #ffffff;
   transform: translateY(-1px);
+  box-shadow: 0 5px 12px rgba(0, 216, 246, 0.25);
 }
 
-.top-control-btn:active {
-  transform: scale(0.92);
+.square-control-btn:active {
+  transform: translateY(1px) scale(0.95);
 }
 
-/* ── Main Play Area: Flanked by HOLD on Left and NEXT on Right ─────────── */
-.game-main {
+/* ── Custom-Made Sci-Fi Futuristic Tetris NEO Logo ─────────────────────── */
+.tetris-neo-brand-logo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(16, 28, 56, 0.75) 0%, rgba(8, 14, 28, 0.85) 100%);
+  border: 1px solid rgba(0, 240, 255, 0.25);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  user-select: none;
+  transition: transform 0.2s var(--ease-io), border-color 0.2s var(--ease-io), box-shadow 0.2s var(--ease-io);
+}
+
+.tetris-neo-brand-logo:hover {
+  border-color: #00f0ff;
+  transform: translateY(-1px);
+  box-shadow: 0 5px 16px rgba(0, 240, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.brand-logo-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 6px rgba(0, 240, 255, 0.6));
+}
+
+.brand-logo-text-wrap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  line-height: 1;
+}
+
+.brand-title-tetris {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 55%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.5));
+}
+
+.brand-badge-neo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #d946ef 0%, #ec4899 50%, #8b5cf6 100%);
+  padding: 1.5px 5.5px;
+  border-radius: 4px;
+  transform: skewX(-10deg);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 10px rgba(217, 70, 239, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  display: inline-block;
+  animation: neoBadgeGlow 2.5s infinite ease-in-out alternate;
+}
+
+@keyframes neoBadgeGlow {
+  0% { box-shadow: 0 0 8px rgba(217, 70, 239, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4); filter: brightness(0.95); }
+  100% { box-shadow: 0 0 16px rgba(217, 70, 239, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.7); filter: brightness(1.2); }
+}
+
+/* ── Main Stage: Attached HOLD + BOARD + Attached NEXT (Screen Centered) ─── */
+.game-main-stage {
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
+  width: 100%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
+  align-items: center; /* TRUE VERTICAL CENTERING ON SCREEN */
+  justify-content: center; /* HORIZONTAL CENTERING */
+  gap: 8px;
   position: relative;
   overflow: hidden;
   padding: 2px 0;
+  box-sizing: border-box;
 }
 
-.flank-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.flank-card {
-  background: linear-gradient(180deg, #0e1c3e 0%, #081126 100%);
+.flank-box {
+  background: linear-gradient(180deg, #0e172e 0%, #070c1a 100%);
   border: 2px solid #1e3a8a;
-  border-radius: var(--radius-md);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 4px 14px rgba(0, 0, 0, 0.45);
+  border-radius: 12px;
+  padding: 6px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 6px;
-  transition: border-color 0.22s var(--ease-io);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  flex-shrink: 0;
+  position: relative;
+  transition: transform 0.2s var(--ease-io), border-color 0.2s var(--ease-io), box-shadow 0.2s var(--ease-io);
 }
 
-.flank-card:hover {
-  border-color: #2563eb;
+.flank-box:hover {
+  border-color: #38bdf8;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(56, 189, 248, 0.25);
+}
+
+/* Flank Sci-Fi Corner Brackets */
+.flank-bracket {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.flank-bracket.bracket-tl {
+  top: 3px; left: 3px;
+  border-top: 1.5px solid #00f0ff;
+  border-left: 1.5px solid #00f0ff;
+}
+.flank-bracket.bracket-bl {
+  bottom: 3px; left: 3px;
+  border-bottom: 1.5px solid #00f0ff;
+  border-left: 1.5px solid #00f0ff;
+}
+.flank-bracket.bracket-tr {
+  top: 3px; right: 3px;
+  border-top: 1.5px solid #00f0ff;
+  border-right: 1.5px solid #00f0ff;
+}
+.flank-bracket.bracket-br {
+  bottom: 3px; right: 3px;
+  border-bottom: 1.5px solid #00f0ff;
+  border-right: 1.5px solid #00f0ff;
+}
+
+/* Flank to Board Hard-Light Conduits */
+.flank-conduit-mount {
+  position: absolute;
+  top: 24px;
+  height: 2px;
+  width: 8px;
+  pointer-events: none;
+  opacity: 0.7;
+}
+.mount-to-board-left {
+  right: -8px;
+  background: linear-gradient(90deg, #00f0ff, transparent);
+  box-shadow: 0 0 6px #00f0ff;
+}
+.mount-to-board-right {
+  left: -8px;
+  background: linear-gradient(270deg, #00f0ff, transparent);
+  box-shadow: 0 0 6px #00f0ff;
 }
 
 .flank-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: #38bdf8;
   text-transform: uppercase;
-  margin-bottom: 5px;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.flank-tag {
+  font-size: 7.5px;
+  padding: 0.5px 3px;
+  border-radius: 2px;
+  background: rgba(0, 240, 255, 0.15);
+  color: #00f0ff;
+  border: 1px solid rgba(0, 240, 255, 0.4);
 }
 
 .flank-canvas-wrap {
   display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 3px;
+}
+
+.shortcut-hint-small {
+  font-family: 'Orbitron', monospace;
+  font-size: 9px;
+  font-weight: 700;
+  color: #64748b;
+  margin-top: 3px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 3px;
+  padding: 1px 5px;
+}
+
+body.no-keyboard .shortcut-hint-small {
+  display: none;
+}
+
+.next-column-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.next-column-wrap canvas {
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* ── Cyber Board Container (Quantum Containment Mech Chassis) ───────────── */
+.board-container {
+  position: relative;
+  border-radius: 14px;
+  padding: 0;
+  background: #03060c;
+  border: 2.5px solid #1e3a8a;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7), 0 0 24px rgba(0, 240, 255, 0.25), inset 0 0 16px rgba(0, 0, 0, 0.85);
+  display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  background: rgba(0, 0, 0, 0.42);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: var(--radius-sm);
-  padding: 4px;
+  max-height: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  transition: border-color 0.25s var(--ease-io), box-shadow 0.25s var(--ease-io);
+  box-sizing: border-box;
 }
 
-.flank-canvas-wrap canvas {
-  display: block;
+.board-container:hover {
+  border-color: #2563eb;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.8), 0 0 30px rgba(37, 99, 235, 0.45);
 }
 
-.next-canvas-stack canvas {
-  margin-bottom: 4px;
+/* ── 1. Cyber-Citadel Crown (Inspired by Screenshot 2 Skyline & Synth-Sun) ─ */
+.board-cyber-crown {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding: 4px 6px 3px;
+  background: linear-gradient(180deg, #101c3b 0%, #080f24 100%);
+  border-bottom: 2px solid #1d4ed8;
+  border-top-left-radius: 11px;
+  border-top-right-radius: 11px;
+  box-sizing: border-box;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
 }
 
-.next-canvas-stack canvas:last-child {
-  margin-bottom: 0;
+.board-cyber-crown::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent 0%, #00f0ff 25%, #d946ef 50%, #00f0ff 75%, transparent 100%);
+  opacity: 0.9;
+  box-shadow: 0 0 8px #00f0ff;
 }
 
-.flank-hint {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 8.5px;
-  color: var(--text-dim);
-  margin-top: 6px;
-  letter-spacing: 0.06em;
+/* Citadel Towers (Left & Right Spires) */
+.crown-tower {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5px;
+  flex-shrink: 0;
+  width: 24px;
+  z-index: 2;
 }
 
-.flank-hint strong {
-  color: var(--cyan);
+.beacon-node {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
-/* ── Center Board Container with Glowing Cyber Neon Border ─────────────── */
-.board-container {
+.beacon-cyan {
+  background: #00f0ff;
+  box-shadow: 0 0 8px #00f0ff, 0 0 14px rgba(0, 240, 255, 0.8);
+  animation: beaconBlink 1.4s infinite ease-in-out;
+}
+
+.beacon-amber {
+  background: #f59e0b;
+  box-shadow: 0 0 8px #f59e0b, 0 0 14px rgba(245, 158, 11, 0.8);
+  animation: beaconBlink 1.8s infinite ease-in-out alternate;
+}
+
+.tower-pylon {
+  width: 10px;
+  height: 14px;
+  background: linear-gradient(180deg, #00f0ff 0%, #1e3a8a 100%);
+  clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+  box-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
+}
+
+.tower-label {
+  font-family: 'Orbitron', monospace;
+  font-size: 6px;
+  font-weight: 800;
+  color: #64748b;
+  letter-spacing: 0.05em;
+  line-height: 1;
+}
+
+/* Center Synth-Sun Citadel Apex */
+.crown-apex-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 2;
+  padding: 0 4px;
+}
+
+/* Backlit Megacity Skyline Silhouette */
+.crown-skyline {
+  position: absolute;
+  bottom: 11px;
+  left: 12%;
+  right: 12%;
+  height: 14px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  opacity: 0.45;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.skyline-tower {
+  background: #1e3a8a;
+  border-top: 1px solid #00f0ff;
+  border-radius: 1px 1px 0 0;
+  box-shadow: 0 0 4px rgba(0, 240, 255, 0.3);
+}
+
+.st-1 { width: 5px; height: 8px; }
+.st-2 { width: 8px; height: 13px; }
+.st-3 { width: 6px; height: 10px; }
+.st-4 { width: 9px; height: 14px; }
+.st-5 { width: 5px; height: 7px; }
+
+/* Radiant Quantum Synth-Sun & Core */
+.synth-sun-wrap {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+  z-index: 3;
+}
+
+.synth-sun-corona {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0, 240, 255, 0.45) 0%, rgba(217, 70, 239, 0.20) 55%, transparent 75%);
+  filter: blur(2px);
+  animation: coronaPulse 2.4s infinite ease-in-out alternate;
+}
+
+.synth-sun-orb {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 15%, #00f0ff 65%, #d946ef 100%);
+  box-shadow: 0 0 8px #00f0ff, 0 0 16px rgba(217, 70, 239, 0.85);
+  animation: sunPulse 1.6s infinite ease-in-out alternate;
+  position: relative;
+  z-index: 2;
+}
+
+.synth-gyro {
+  position: absolute;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+
+.synth-gyro.ring-1 {
+  width: 16px;
+  height: 16px;
+  border: 1px dashed rgba(0, 240, 255, 0.7);
+  animation: ringSpin 3.5s linear infinite;
+}
+
+.synth-gyro.ring-2 {
+  width: 22px;
+  height: 22px;
+  border: 1px dotted rgba(217, 70, 239, 0.6);
+  animation: ringSpin 5.5s linear infinite reverse;
+}
+
+.crown-hud-marquee {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(0, 240, 255, 0.08);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.15);
+  z-index: 3;
+}
+
+.hud-marquee-text {
+  font-family: 'Orbitron', monospace;
+  font-size: 6.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #38bdf8;
+  text-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
+}
+
+.hud-pulse-dot {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 5px #10b981;
+  animation: dotBlink 1.2s infinite ease-in-out alternate;
+}
+
+/* ── 2. Cyberpunk Chassis Corner Brackets & Side Rails ───────────────────── */
+.cyber-chassis-bracket {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  z-index: 8;
+  opacity: 0.85;
+}
+
+.cyber-chassis-bracket.bracket-tl {
+  top: 36px;
+  left: 2px;
+  border-top: 2px solid #00f0ff;
+  border-left: 2px solid #00f0ff;
+  box-shadow: -1px -1px 6px rgba(0, 240, 255, 0.6);
+}
+
+.cyber-chassis-bracket.bracket-tr {
+  top: 36px;
+  right: 2px;
+  border-top: 2px solid #00f0ff;
+  border-right: 2px solid #00f0ff;
+  box-shadow: 1px -1px 6px rgba(0, 240, 255, 0.6);
+}
+
+.cyber-chassis-bracket.bracket-bl {
+  bottom: 20px;
+  left: 2px;
+  border-bottom: 2px solid #00f0ff;
+  border-left: 2px solid #00f0ff;
+  box-shadow: -1px 1px 6px rgba(0, 240, 255, 0.6);
+}
+
+.cyber-chassis-bracket.bracket-br {
+  bottom: 20px;
+  right: 2px;
+  border-bottom: 2px solid #00f0ff;
+  border-right: 2px solid #00f0ff;
+  box-shadow: 1px 1px 6px rgba(0, 240, 255, 0.6);
+}
+
+/* Side Bezel Energy Lightbars & Mini Telemetry */
+.chassis-side-rail {
+  position: absolute;
+  top: 40px;
+  bottom: 22px;
+  width: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 7;
+  opacity: 0.7;
+}
+
+.chassis-side-rail.rail-left {
+  left: 1px;
+}
+
+.chassis-side-rail.rail-right {
+  right: 1px;
+}
+
+.rail-laser-glow {
+  width: 1px;
+  height: 100%;
+  background: linear-gradient(180deg, transparent, #00f0ff, transparent);
+  box-shadow: 0 0 5px #00f0ff;
+}
+
+.bezel-telemetry {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  margin: auto;
+}
+
+.bezel-code {
+  font-family: 'Orbitron', monospace;
+  font-size: 5.5px;
+  font-weight: 800;
+  color: #38bdf8;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.mini-eq-bars {
+  display: flex;
+  gap: 1.5px;
+  align-items: flex-end;
+  height: 6px;
+}
+
+.eq-bar {
+  width: 1.5px;
+  background: #00f0ff;
+  border-radius: 0.5px;
+}
+
+.eq-bar.bar-1 { height: 3px; animation: eqBounce 0.9s infinite ease-in-out alternate; }
+.eq-bar.bar-2 { height: 6px; animation: eqBounce 1.3s infinite ease-in-out alternate 0.2s; }
+.eq-bar.bar-3 { height: 4px; animation: eqBounce 1.1s infinite ease-in-out alternate 0.4s; }
+
+/* ── 3. Playing Field Canvas Wrapper & Overlays ─────────────────────────── */
+.board-canvas-wrapper {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  max-height: 100%;
-  max-width: 100%;
-  border-radius: 10px;
-  box-shadow: 0 0 24px rgba(37, 99, 235, 0.22), 0 10px 30px rgba(0, 0, 0, 0.6);
-  background: transparent;
-  flex-shrink: 0;
+  width: 100%;
+  overflow: hidden;
 }
 
 #boardCanvas {
   display: block;
-  background: var(--board-bg);
-  border: 2px solid #2563eb;
-  outline: 1.5px solid rgba(0, 240, 255, 0.45);
-  outline-offset: 1.5px;
-  border-radius: 8px;
-  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9), 0 0 14px rgba(37, 99, 235, 0.3);
+  background-color: var(--board-bg);
+  box-shadow: inset 0 0 16px rgba(0, 0, 0, 0.8);
   max-height: 100%;
   max-width: 100%;
+  object-fit: contain;
+}
+
+/* ── 4. Bottom Cyber Reactor Base (Mechanical Foundation) ───────────────── */
+.board-cyber-base {
+  width: 100%;
+  height: 16px;
+  background: linear-gradient(180deg, #091124 0%, #040813 100%);
+  border-top: 1.5px solid #1e3a8a;
+  border-bottom-left-radius: 11px;
+  border-bottom-right-radius: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+  box-shadow: 0 4px 15px rgba(0, 240, 255, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.base-exhaust-vent {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+}
+
+.vent-fin {
+  width: 2.5px;
+  height: 8px;
+  background: linear-gradient(180deg, #00f0ff 0%, #1e3a8a 100%);
+  border-radius: 1px;
+  box-shadow: 0 0 3px rgba(0, 240, 255, 0.4);
+}
+
+.base-exhaust-vent.vent-left .vent-fin {
+  transform: skewX(-20deg);
+}
+
+.base-exhaust-vent.vent-right .vent-fin {
+  transform: skewX(20deg);
+}
+
+.base-power-manifold {
+  display: flex;
+  align-items: center;
+  gap: 3.5px;
+}
+
+.manifold-status-node {
+  width: 4.5px;
+  height: 4.5px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 6px #10b981;
+  animation: dotBlink 1.5s infinite ease-in-out;
+}
+
+.manifold-text {
+  font-family: 'Orbitron', monospace;
+  font-size: 6px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #38bdf8;
+  text-shadow: 0 0 6px rgba(0, 240, 255, 0.4);
+}
+
+/* Animations */
+@keyframes beaconBlink {
+  0%, 100% { opacity: 0.35; transform: scale(0.85); }
+  50% { opacity: 1; transform: scale(1.2); }
+}
+
+@keyframes sunPulse {
+  0% { transform: scale(0.88); box-shadow: 0 0 8px #00f0ff, 0 0 14px rgba(217, 70, 239, 0.7); }
+  100% { transform: scale(1.20); box-shadow: 0 0 14px #00f0ff, 0 0 22px rgba(217, 70, 239, 0.95); }
+}
+
+@keyframes coronaPulse {
+  0% { opacity: 0.35; transform: scale(0.9); }
+  100% { opacity: 0.85; transform: scale(1.25); }
+}
+
+@keyframes ringSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes dotBlink {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+@keyframes eqBounce {
+  0% { transform: scaleY(0.4); }
+  100% { transform: scaleY(1.2); }
 }
 
 /* ── Modal Overlays with Ease-In-Out Animation ─────────────────────────── */
 .modal-overlay {
   position: absolute;
   inset: 0;
-  border-radius: var(--radius-lg);
-  background: rgba(6, 10, 19, 0.88);
+  border-radius: 8px;
+  background: rgba(6, 10, 19, 0.90);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
+  padding: 10px;
   z-index: 10;
   max-height: 100%;
   max-width: 100%;
@@ -413,7 +985,7 @@ html, body {
   align-items: center;
   text-align: center;
   gap: 10px;
-  max-width: 250px;
+  max-width: 240px;
   width: 100%;
   max-height: 100%;
   overflow-y: auto;
@@ -421,13 +993,81 @@ html, body {
 }
 
 @keyframes modalCardPop {
-  0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+  0% { opacity: 0; transform: scale(0.92) translateY(8px); }
   100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* ── Splash Screen Custom Tetris NEO Hero Logo ─────────────────────────── */
+.splash-brand-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  user-select: none;
+  padding: 4px 6px;
+  transition: transform 0.25s var(--ease-io);
+}
+
+.splash-brand-logo:hover {
+  transform: scale(1.03);
+}
+
+.splash-logo-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 10px rgba(0, 240, 255, 0.75)) drop-shadow(0 0 20px rgba(217, 70, 239, 0.45));
+  animation: splashEmblemPulse 3s infinite ease-in-out alternate;
+}
+
+@keyframes splashEmblemPulse {
+  0% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 8px rgba(0, 240, 255, 0.65)) drop-shadow(0 0 16px rgba(217, 70, 239, 0.4));
+  }
+  100% {
+    transform: scale(1.05);
+    filter: drop-shadow(0 0 14px rgba(0, 240, 255, 0.95)) drop-shadow(0 0 24px rgba(217, 70, 239, 0.65));
+  }
+}
+
+.splash-logo-text-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  line-height: 1;
+}
+
+.splash-title-tetris {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  background: linear-gradient(180deg, #ffffff 0%, #bae6fd 52%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(0, 240, 255, 0.65));
+}
+
+.splash-badge-neo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: #ffffff;
+  background: linear-gradient(135deg, #d946ef 0%, #ec4899 50%, #8b5cf6 100%);
+  padding: 2.5px 7px;
+  border-radius: 4px;
+  transform: skewX(-10deg);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 0 12px rgba(217, 70, 239, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  display: inline-block;
+  animation: neoBadgeGlow 2.5s infinite ease-in-out alternate;
 }
 
 .modal-title {
   font-family: 'Orbitron', sans-serif;
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 800;
   letter-spacing: 0.1em;
   color: var(--text-main);
@@ -437,7 +1077,7 @@ html, body {
 }
 
 .modal-desc {
-  font-size: 12px;
+  font-size: 11px;
   color: var(--text-muted);
 }
 
@@ -446,17 +1086,31 @@ html, body {
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--card-border);
   border-radius: var(--radius-sm);
-  padding: 8px 10px;
-  display: flex;
+  padding: 6px 10px;
   flex-direction: column;
-  gap: 5px;
-  margin: 2px 0 6px;
+  gap: 4px;
+  margin: 2px 0 4px;
+  box-sizing: border-box;
+}
+
+.keyboard-guide {
+  display: flex;
+}
+.touch-guide {
+  display: none;
+}
+
+body.no-keyboard .keyboard-guide {
+  display: none !important;
+}
+body.no-keyboard .touch-guide {
+  display: flex !important;
 }
 
 .guide-row {
   display: flex;
   justify-content: space-between;
-  font-size: 11px;
+  font-size: 10.5px;
   color: var(--text-muted);
 }
 
@@ -470,7 +1124,7 @@ html, body {
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.08em;
-  padding: 11px 22px;
+  padding: 10px 20px;
   border-radius: 999px;
   border: none;
   cursor: pointer;
@@ -558,105 +1212,129 @@ html, body {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   NINTENDO-STYLE MOBILE CONTROLLER (Calibrated Ergonomics for Phone & iPad)
+   NINTENDO-STYLE TOUCH CONTROLLER (Native iOS Design, Zero Clipping)
+   Shown ONLY on devices with no physical keyboard
    ═══════════════════════════════════════════════════════════════════════════ */
 .nintendo-controller {
-  display: none;
+  --dpad-sz: clamp(124px, 32vw, 150px);
+  --cluster-w: clamp(134px, 34vw, 168px);
+  --cluster-h: clamp(105px, 26vw, 128px);
+
+  display: none; /* HIDDEN BY DEFAULT ON KEYBOARD / DESKTOP DEVICES */
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
-  background: linear-gradient(180deg, #111a2e 0%, #080e1a 100%);
-  border: 2px solid #1e293b;
-  border-radius: 26px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  flex-shrink: 0;
-  margin: 3px auto 0;
   width: 100%;
-  max-width: 520px;
+  max-width: 580px;
+  margin: 2px auto 0;
+  padding: 6px 14px max(8px, env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, rgba(16, 24, 42, 0.96) 0%, rgba(8, 12, 22, 0.98) 100%);
+  border: 1.5px solid rgba(0, 240, 255, 0.22);
+  border-radius: 24px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65), 0 0 16px rgba(0, 240, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  flex-shrink: 0;
   touch-action: none;
   position: relative;
-  transition: opacity 0.3s var(--ease-io);
+  z-index: 10;
+  box-sizing: border-box;
+  overflow: hidden; /* Guaranteed no clipping off screen */
 }
 
-/* ── 1. Left: Cross D-Pad (Enlarged) ───────────────────────────────────── */
+/* Auto-display on devices with NO keyboard */
+body.no-keyboard .nintendo-controller {
+  display: flex !important;
+}
+
+/* Force hide when keyboard is present */
+body.has-keyboard .nintendo-controller {
+  display: none !important;
+}
+
+/* Fallback for purely coarse touch devices without keyboard */
+@media (pointer: coarse) and (hover: none) {
+  body:not(.has-keyboard) .nintendo-controller {
+    display: flex !important;
+  }
+}
+
+/* ── 1. Left: Cross D-Pad with Percentage-Based Dynamic Geometry ──────── */
 .controller-dpad-section {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .dpad-cross {
-  width: 144px;
-  height: 144px;
+  width: var(--dpad-sz);
+  height: var(--dpad-sz);
   position: relative;
   touch-action: none;
 }
 
 .dpad-btn {
   position: absolute;
-  background: linear-gradient(145deg, #222d42, #151d2c);
-  border: 1.5px solid rgba(255, 255, 255, 0.10);
+  background: linear-gradient(145deg, #20293d, #141a29);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   color: #94a3b8;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   touch-action: none;
-  box-shadow: 0 4px 0 #0b0f17, inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  transition: transform 0.08s var(--ease-io), background 0.08s var(--ease-io), box-shadow 0.08s var(--ease-io);
+  box-shadow: 0 3px 0 #080c14, inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.08s var(--ease-io), background 0.08s var(--ease-io);
 }
 
-.dpad-arrow {
-  font-size: 19px;
+.dpad-svg {
+  display: block;
   pointer-events: none;
-  line-height: 1;
 }
 
 .dpad-up {
   top: 0;
-  left: 48px;
-  width: 48px;
-  height: 50px;
-  border-radius: 10px 10px 0 0;
+  left: 33.333%;
+  width: 33.333%;
+  height: 35%;
+  border-radius: 7px 7px 0 0;
   border-bottom: none;
-  opacity: 0.35; /* Up button does nothing per user requirement */
+  opacity: 0.35; /* Up does nothing */
   cursor: default;
 }
 
 .dpad-down {
   bottom: 0;
-  left: 48px;
-  width: 48px;
-  height: 50px;
-  border-radius: 0 0 10px 10px;
+  left: 33.333%;
+  width: 33.333%;
+  height: 35%;
+  border-radius: 0 0 7px 7px;
   border-top: none;
 }
 
 .dpad-left {
-  top: 48px;
+  top: 33.333%;
   left: 0;
-  width: 50px;
-  height: 48px;
-  border-radius: 10px 0 0 10px;
+  width: 35%;
+  height: 33.333%;
+  border-radius: 7px 0 0 7px;
   border-right: none;
 }
 
 .dpad-right {
-  top: 48px;
+  top: 33.333%;
   right: 0;
-  width: 50px;
-  height: 48px;
-  border-radius: 0 10px 10px 0;
+  width: 35%;
+  height: 33.333%;
+  border-radius: 0 7px 7px 0;
   border-left: none;
 }
 
 .dpad-center {
   position: absolute;
-  top: 48px;
-  left: 48px;
-  width: 48px;
-  height: 48px;
-  background: #182234;
+  top: 33.333%;
+  left: 33.333%;
+  width: 33.333%;
+  height: 33.333%;
+  background: #182030;
   pointer-events: none;
   display: flex;
   align-items: center;
@@ -665,32 +1343,33 @@ html, body {
 
 .dpad-center::after {
   content: '';
-  width: 18px;
-  height: 18px;
+  width: 36%;
+  height: 36%;
   border-radius: 50%;
-  background: radial-gradient(circle, #0b0f18 0%, #1a2336 100%);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.8);
+  background: radial-gradient(circle, #0e131d 0%, #171e2c 100%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .dpad-btn:active, .dpad-btn.pressed {
-  background: #0d1420;
-  box-shadow: 0 1px 0 #0b0f17;
-  transform: translateY(3px);
+  background: #0d121a;
+  box-shadow: 0 1px 0 #080c14;
+  transform: translateY(2px);
   color: var(--cyan);
 }
 
-/* ── 2. Middle: Pill-shaped SELECT (Hold) & START (Pause) ──────────────── */
+/* ── 2. Middle: Compact SELECT (Hold) & START (Pause) ─────────────────── */
 .controller-middle-section {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0 4px;
+  padding: 0 2px;
+  flex-shrink: 0;
 }
 
 .pill-buttons-wrap {
   display: flex;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
 }
 
@@ -698,49 +1377,51 @@ html, body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 3px;
 }
 
 .pill-btn {
-  width: 36px;
-  height: 14px;
-  border-radius: 7px;
-  background: linear-gradient(180deg, #2f3d54, #1a2334);
+  width: 24px;
+  height: 9px;
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2c384e, #18202f);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 2px 0 #0b0f18, inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  box-shadow: 0 2px 0 #080c14, inset 0 1px 0 rgba(255, 255, 255, 0.12);
   cursor: pointer;
   touch-action: none;
   transform: rotate(-25deg);
-  transition: transform 0.08s var(--ease-io), background 0.08s var(--ease-io);
+  transition: transform 0.08s var(--ease-io);
 }
 
 .pill-btn:active {
-  background: #090e18;
-  box-shadow: 0 1px 0 #0b0f18;
-  transform: rotate(-25deg) translateY(1.5px);
+  background: #090e16;
+  box-shadow: 0 1px 0 #080c14;
+  transform: rotate(-25deg) translateY(1px);
 }
 
 .pill-label {
   font-family: 'Orbitron', sans-serif;
-  font-size: 8.5px;
+  font-size: 7.5px;
   font-weight: 800;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   color: var(--text-dim);
   text-transform: uppercase;
 }
 
-/* ── 3. Right: Action Buttons (Enlarged with Ergonomic Clearance) ──────── */
+/* ── 3. Right: Action Buttons (DROP, B, A) with ZERO CLIPPING ─────────── */
 .controller-actions-section {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
 }
 
 .action-buttons-cluster {
   position: relative;
-  width: 165px;
-  height: 128px;
+  width: var(--cluster-w);
+  height: var(--cluster-h);
   touch-action: none;
+  box-sizing: border-box;
 }
 
 .action-btn {
@@ -749,73 +1430,84 @@ html, body {
   cursor: pointer;
   touch-action: none;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: 2px;
   color: #fff;
   transition: transform 0.08s var(--ease-io), box-shadow 0.08s var(--ease-io);
+  box-sizing: border-box;
 }
 
-/* DROP button sits on TOP-LEFT */
+/* DROP button sits on top-left */
 .btn-drop {
   top: 2px;
-  left: 6px;
-  width: 70px;
-  height: 38px;
-  border-radius: 19px;
+  left: 2px;
+  width: clamp(52px, 14vw, 68px);
+  height: 30px;
+  border-radius: 15px;
   background: linear-gradient(145deg, var(--btn-drop), var(--btn-drop-dark));
-  box-shadow: 0 4px 0 #083344, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 3.5px 0 #083344, inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 10px rgba(0, 240, 255, 0.25);
 }
 
-/* B button sits on BOTTOM-LEFT */
+/* B button sits on bottom-left */
 .btn-b {
-  bottom: 4px;
-  left: 6px;
-  width: 58px;
-  height: 58px;
+  bottom: 3px;
+  left: 2px;
+  width: clamp(48px, 12vw, 56px);
+  height: clamp(48px, 12vw, 56px);
   border-radius: 50%;
   background: linear-gradient(145deg, var(--btn-b), var(--btn-b-dark));
-  box-shadow: 0 5px 0 #1e3a8a, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 0 #1e3a8a, inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 12px rgba(59, 130, 246, 0.25);
 }
 
-/* A button sits on BOTTOM-RIGHT with AMPLE CLEARANCE from DROP */
+/* A button sits on bottom-right (GUARANTEED ZERO CLIPPING: right: 2px inside cluster) */
 .btn-a {
-  bottom: 12px;
-  right: 4px;
-  width: 66px;
-  height: 66px;
+  bottom: 8px;
+  right: 2px;
+  width: clamp(56px, 14.5vw, 66px);
+  height: clamp(56px, 14.5vw, 66px);
   border-radius: 50%;
   background: linear-gradient(145deg, var(--btn-a), var(--btn-a-dark));
-  box-shadow: 0 5px 0 #881337, inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4.5px 0 #881337, inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 0 14px rgba(244, 63, 94, 0.3);
 }
 
 .action-btn:active, .action-btn.pressed {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.8);
+  transform: translateY(3px) scale(0.96);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.9), inset 0 0 10px rgba(255, 255, 255, 0.2);
+  filter: brightness(1.15);
 }
 
 .btn-letter {
   font-family: 'Orbitron', sans-serif;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 900;
   line-height: 1;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .btn-a .btn-letter {
-  font-size: 24px;
+  font-size: 22px;
 }
 
 .btn-drop .btn-letter {
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 0.08em;
 }
 
-.btn-sub {
-  font-size: 11px;
-  opacity: 0.85;
-  line-height: 1;
-  margin-top: 1px;
+.btn-rot-svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+/* Touch Hit Slop Expansion for effortless thumb accuracy */
+.dpad-btn::after, .action-btn::after, .pill-btn::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: inherit;
+  pointer-events: auto;
+  z-index: 1;
 }
 
 /* ── Toast Notification with Ease-In-Out Animation ─────────────────────── */
@@ -851,266 +1543,402 @@ html, body {
   100% { opacity: 0; transform: translate(-50%, -92%) scale(0.96); }
 }
 
-/* ─── Tablet & iPad Controller Styling (Extra-Large Ergonomics) ─────────── */
-@media (min-width: 601px) and (max-width: 1024px),
-       (min-width: 601px) and (pointer: coarse),
-       (min-width: 601px) and (hover: none) {
+/* ── Responsive Adaptations: Tablet / iPad & Large Screens ─────────────── */
+@media (min-width: 600px) {
   .nintendo-controller {
-    display: flex !important;
-    max-width: 780px;
-    padding: 12px 24px;
-    border-radius: 32px;
-  }
-
-  .dpad-cross {
-    width: 195px;
-    height: 195px;
-  }
-
-  .dpad-btn {
-    box-shadow: 0 5px 0 #0b0f17, inset 0 1px 0 rgba(255, 255, 255, 0.15);
-  }
-
-  .dpad-arrow {
-    font-size: 26px;
-  }
-
-  .dpad-up {
-    left: 65px;
-    width: 65px;
-    height: 68px;
-    border-radius: 14px 14px 0 0;
-  }
-
-  .dpad-down {
-    left: 65px;
-    width: 65px;
-    height: 68px;
-    border-radius: 0 0 14px 14px;
-  }
-
-  .dpad-left {
-    top: 65px;
-    width: 68px;
-    height: 65px;
-    border-radius: 14px 0 0 14px;
-  }
-
-  .dpad-right {
-    top: 65px;
-    width: 68px;
-    height: 65px;
-    border-radius: 0 14px 14px 0;
-  }
-
-  .dpad-center {
-    top: 65px;
-    left: 65px;
-    width: 65px;
-    height: 65px;
-  }
-
-  .dpad-center::after {
-    width: 24px;
-    height: 24px;
-  }
-
-  .pill-buttons-wrap {
-    gap: 16px;
-  }
-
-  .pill-btn {
-    width: 48px;
-    height: 18px;
-    border-radius: 9px;
-  }
-
-  .pill-label {
-    font-size: 10.5px;
-  }
-
-  .action-buttons-cluster {
-    width: 220px;
-    height: 170px;
+    --dpad-sz: clamp(150px, 20vw, 185px);
+    --cluster-w: clamp(160px, 22vw, 195px);
+    --cluster-h: clamp(125px, 16vw, 145px);
+    max-width: 620px;
+    padding: 8px 18px max(10px, env(safe-area-inset-bottom));
+    border-radius: 24px;
   }
 
   .btn-drop {
-    top: 4px;
-    left: 8px;
-    width: 88px;
-    height: 46px;
-    border-radius: 23px;
-  }
-
-  .btn-drop .btn-letter {
-    font-size: 14px;
+    width: 68px;
+    height: 36px;
+    border-radius: 18px;
   }
 
   .btn-b {
-    bottom: 6px;
-    left: 8px;
-    width: 76px;
-    height: 76px;
-  }
-
-  .btn-b .btn-letter {
-    font-size: 26px;
-  }
-
-  .btn-b .btn-sub {
-    font-size: 14px;
+    width: 56px;
+    height: 56px;
   }
 
   .btn-a {
-    bottom: 16px;
-    right: 6px;
-    width: 86px;
-    height: 86px;
+    width: 62px;
+    height: 62px;
   }
 
-  .btn-a .btn-letter {
-    font-size: 32px;
-  }
-
-  .btn-a .btn-sub {
-    font-size: 16px;
-  }
-
-  .flank-panel {
-    width: 100px;
-  }
-}
-
-/* ─── Mobile Phones (Max Width 600px) ──────────────────────────────────── */
-@media (max-width: 600px) {
-  .game-container {
-    padding: 3px 6px;
-    gap: 2px;
-  }
-
-  .top-stat-bar {
-    gap: 5px;
-    margin-bottom: 2px;
-  }
-
-  .stat-card {
-    padding: 4px 6px;
-  }
-
-  .stat-card-lines, .stat-card-level {
-    min-width: 52px;
-  }
-
-  .stat-card-label {
-    font-size: 8.5px;
-  }
-
-  .stat-card-value {
-    font-size: 17px;
-  }
-
-  .stat-card-score {
-    min-width: 120px;
-  }
-
-  .best-score-text {
-    font-size: 10px;
-  }
-
-  .crown-icon {
-    font-size: 10.5px;
-  }
-
-  .current-score-text {
+  .btn-letter {
     font-size: 18px;
   }
 
-  .top-controls {
+  .btn-drop .btn-letter {
+    font-size: 12px;
+  }
+
+  .btn-rot-svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .pill-btn {
+    width: 30px;
+    height: 11px;
+  }
+
+  .pill-label {
+    font-size: 9px;
+  }
+}
+
+/* ── Small Viewport / Height Constraints ───────────────────────────────── */
+@media (max-height: 660px) and (max-width: 600px) {
+  .sub-controls-center {
+    display: none;
+  }
+  .nintendo-controller {
+    --dpad-sz: 106px;
+    --cluster-w: 112px;
+    --cluster-h: 90px;
+    padding: 4px 8px;
+  }
+  .btn-drop {
+    width: 42px;
+    height: 24px;
+  }
+  .btn-b {
+    width: 38px;
+    height: 38px;
+  }
+  .btn-a {
+    width: 42px;
+    height: 42px;
+  }
+}
+
+/* ── Ultra-Compact Screen & Mobile Optimizations (Max Width 540px) ─────
+   Dramatically reduces overhead of top bar, sub-controls, and controller
+   so that the playing field canvas is MAXIMIZED on every phone size.
+   ──────────────────────────────────────────────────────────────────────── */
+@media (max-width: 540px) {
+  .game-container {
+    padding: max(2px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+    gap: 1px;
+  }
+
+  .top-scoreboard-bar {
+    gap: 4px;
+    padding: 1px 2px;
+    margin: 0 auto;
+  }
+
+  .stat-pill {
+    padding: 2px 4px;
+    border-radius: 6px;
+    border-width: 1.5px;
+  }
+
+  .lines-pill, .level-pill {
+    min-width: 44px;
+  }
+
+  .pill-title {
+    font-size: 7.5px;
+    letter-spacing: 0.08em;
+    margin-bottom: 0px;
+  }
+
+  .pill-number {
+    font-size: 15px;
+  }
+
+  .score-slanted-pill {
+    min-width: 88px;
+    padding: 2px 5px;
+    border-radius: 8px;
+    border-width: 2px;
+    transform: rotate(-2deg) translateY(-1px);
+  }
+
+  .score-high-row {
+    margin-bottom: 0px;
     gap: 3px;
   }
 
-  .top-control-btn {
-    width: 28px;
-    height: 28px;
+  .crown-icon {
+    width: 11px;
+    height: 11px;
   }
 
-  .top-control-btn svg {
-    width: 14px;
-    height: 14px;
+  .high-score-val {
+    font-size: 8.5px;
   }
 
-  .game-main {
-    gap: 6px;
-    padding: 2px 0;
+  .score-current-val {
+    font-size: 16px;
   }
 
-  .flank-panel {
-    width: 62px;
+  .sub-controls-bar {
+    margin: 0 auto 1px;
+    padding: 0 2px;
   }
 
-  .flank-card {
-    padding: 5px 2px;
-    border-radius: 8px;
+  .sub-controls-left {
+    gap: 4px;
+  }
+
+  .square-control-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border-width: 1.5px;
+  }
+
+  .square-control-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .tetris-neo-brand-logo {
+    gap: 4px;
+    padding: 1.5px 6px;
+    border-radius: 6px;
+  }
+
+  .brand-logo-emblem svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .brand-title-tetris {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+  }
+
+  .brand-badge-neo {
+    font-size: 7.5px;
+    padding: 1px 4px;
+  }
+
+  .game-main-stage {
+    padding: 0;
+    gap: 4px;
+    align-items: center; /* TRUE VERTICAL CENTERING ON MOBILE CONSISTENT WITH DESKTOP */
+    justify-content: center;
+  }
+
+  .flank-box {
+    padding: 6px 5px;
+    border-radius: 10px;
+    border-width: 1.5px;
+    border-color: rgba(56, 189, 248, 0.45);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 10px rgba(0, 240, 255, 0.15);
+    margin-top: 0;
+  }
+
+  .flank-bracket {
+    width: 5px;
+    height: 5px;
   }
 
   .flank-title {
     font-size: 8.5px;
-    margin-bottom: 3px;
-  }
-
-  .flank-hint {
-    display: none;
-  }
-
-  .nintendo-controller {
-    display: flex !important;
-    margin-top: 2px;
-    padding: 6px 10px;
-  }
-
-  .modal-overlay {
-    padding: 6px;
-  }
-
-  .modal-card {
-    gap: 6px;
-    padding: 8px 10px;
-    max-width: 230px;
-  }
-
-  .modal-title {
-    font-size: 18px;
-  }
-
-  .modal-desc {
-    font-size: 11px;
-  }
-
-  .controls-guide {
-    padding: 4px 8px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    margin-bottom: 3.5px;
     gap: 3px;
   }
 
-  .guide-row {
+  .flank-tag {
+    font-size: 6.5px;
+    padding: 0.5px 2.5px;
+  }
+
+  .shortcut-hint-small {
+    display: none;
+  }
+
+  .flank-canvas-wrap {
+    padding: 3px;
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+  }
+
+  .next-column-wrap {
+    gap: 4px;
+  }
+
+  .next-column-wrap canvas {
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(0, 240, 255, 0.18);
+  }
+
+  .flank-conduit-mount {
+    width: 4px;
+  }
+  .mount-to-board-left {
+    right: -4px;
+  }
+  .mount-to-board-right {
+    left: -4px;
+  }
+
+  .board-container {
+    border-radius: 10px;
+    border-width: 2px;
+  }
+
+  .board-cyber-crown {
+    padding: 2px 4px 1px;
+  }
+
+  .crown-tower {
+    width: 16px;
+    gap: 1px;
+  }
+
+  .beacon-node {
+    width: 4px;
+    height: 4px;
+  }
+
+  .tower-pylon {
+    width: 6px;
+    height: 9px;
+  }
+
+  .tower-label {
+    font-size: 5px;
+  }
+
+  .crown-skyline {
+    display: none;
+  }
+
+  .synth-sun-wrap {
+    width: 15px;
+    height: 15px;
+    margin-bottom: 1px;
+  }
+
+  .synth-sun-orb {
+    width: 6px;
+    height: 6px;
+  }
+
+  .synth-gyro.ring-1 {
+    width: 12px;
+    height: 12px;
+  }
+
+  .synth-gyro.ring-2 {
+    width: 15px;
+    height: 15px;
+  }
+
+  .crown-hud-marquee {
+    padding: 0 4px;
+  }
+
+  .hud-marquee-text {
+    font-size: 5px;
+  }
+
+  .cyber-chassis-bracket {
+    width: 7px;
+    height: 7px;
+  }
+
+  .chassis-side-rail {
+    display: none; /* Frees horizontal clearance so board canvas is 100% maximized */
+  }
+
+  .board-cyber-base {
+    height: 11px;
+    padding: 0 4px;
+  }
+
+  .vent-fin {
+    width: 1.5px;
+    height: 6px;
+  }
+
+  .manifold-status-node {
+    width: 3px;
+    height: 3px;
+  }
+
+  .manifold-text {
+    font-size: 4.8px;
+  }
+
+  .nintendo-controller {
+    --dpad-sz: clamp(118px, 30vw, 142px);
+    --cluster-w: clamp(126px, 32vw, 154px);
+    --cluster-h: clamp(98px, 25vw, 120px);
+    padding: 5px 10px max(6px, env(safe-area-inset-bottom));
+    margin: 2px auto 0;
+    border-radius: 20px;
+    border: 1.5px solid rgba(0, 240, 255, 0.22);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6), 0 0 14px rgba(0, 240, 255, 0.12);
+  }
+
+  .btn-drop {
+    top: 2px;
+    left: 2px;
+    width: clamp(48px, 12.5vw, 62px);
+    height: 28px;
+    border-radius: 14px;
+  }
+
+  .btn-drop .btn-letter {
     font-size: 10px;
   }
 
-  .btn {
-    padding: 8px 18px;
-    font-size: 11.5px;
+  .btn-b {
+    bottom: 2px;
+    left: 2px;
+    width: clamp(44px, 11vw, 52px);
+    height: clamp(44px, 11vw, 52px);
+  }
+
+  .btn-a {
+    bottom: 6px;
+    right: 2px;
+    width: clamp(52px, 13vw, 62px);
+    height: clamp(52px, 13vw, 62px);
+  }
+
+  .btn-letter {
+    font-size: 17px;
+  }
+
+  .btn-a .btn-letter {
+    font-size: 20px;
+  }
+
+  .btn-rot-svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .pill-buttons-wrap {
+    gap: 8px;
+  }
+
+  .pill-btn {
+    width: 26px;
+    height: 10px;
+    border-radius: 5px;
+  }
+
+  .pill-label {
+    font-size: 7.5px;
   }
 }
 
-body.touch-device .nintendo-controller {
-  display: flex !important;
-}
 
-@media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
-  body:not(.touch-device) .nintendo-controller {
-    display: none !important;
-  }
-
-  .flank-panel {
-    width: 120px;
-  }
-}

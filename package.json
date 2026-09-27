@@ -1,0 +1,13 @@
+{
+  "name": "Tetris",
+  "version": "1.0.0",
+  "description": "Futuristic Tetris Neo Web Game",
+  "main": "index.html",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": ["tetris", "game", "retro", "arcade"],
+  "author": "",
+  "license": "MIT",
+  "type": "module"
+}

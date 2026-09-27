@@ -15,155 +15,321 @@
   <canvas id="bgCanvas" class="bg-canvas"></canvas>
 
   <div class="game-container">
-    <!-- Top Header -->
-    <!-- Top Header Bar (Inspired by Reference UI: LINES, LEVEL, SCORE with Crown) -->
-    <header class="top-stat-bar">
-      <!-- 1. LINES Card -->
-      <div class="stat-card stat-card-lines">
-        <span class="stat-card-label">LINES</span>
-        <span class="stat-card-value" id="linesVal">0</span>
-        <span id="mLines" style="display:none;">0</span>
+    <!-- Top Scoreboard Bar (Matches Screenshot 100%) -->
+    <header class="top-scoreboard-bar">
+      <!-- LINES Box -->
+      <div class="stat-pill lines-pill">
+        <span class="pill-title">LINES</span>
+        <span class="pill-number" id="linesVal">0</span>
       </div>
 
-      <!-- 2. LEVEL Card -->
-      <div class="stat-card stat-card-level">
-        <span class="stat-card-label">LEVEL</span>
-        <span class="stat-card-value" id="levelVal">1</span>
-        <span id="mLevel" style="display:none;">1</span>
+      <!-- LEVEL Box -->
+      <div class="stat-pill level-pill">
+        <span class="pill-title">LEVEL</span>
+        <span class="pill-number" id="levelVal">1</span>
       </div>
 
-      <!-- 3. SCORE & HIGH SCORE Card (Elevated Feature Card with Crown) -->
-      <div class="stat-card stat-card-score">
-        <div class="score-best-row">
-          <span class="crown-icon">👑</span>
-          <span class="best-score-text" id="bestVal">0</span>
-        </div>
-        <div class="score-current-row">
-          <span class="current-score-text" id="scoreVal">0</span>
-          <span id="mScore" style="display:none;">0</span>
-        </div>
-        <div class="stat-badges-row">
-          <div id="comboGroup" class="combo-pill" style="display:none;">
-            <span id="comboVal">0</span>x COMBO
-          </div>
-          <span id="mComboBadge" style="display:none;">🔥 <span id="mComboVal">0</span></span>
-          <div id="b2bBadge" class="b2b-active-badge" style="display:none;">B2B x1.5</div>
-        </div>
-      </div>
-
-      <!-- 4. Quick Action Controls: Pause & Sound -->
-      <div class="top-controls">
-        <button id="btnPause" class="top-control-btn" aria-label="Pause Game" title="Pause Game (P or Esc)">
-          <svg id="iconPause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <rect x="5" y="4" width="4" height="16" rx="1.5"></rect>
-            <rect x="15" y="4" width="4" height="16" rx="1.5"></rect>
+      <!-- Slanted SCORE Box with Crown Icon & High Score -->
+      <div class="stat-pill score-slanted-pill">
+        <div class="score-high-row">
+          <svg class="crown-icon" viewBox="0 0 24 24" width="16" height="16" fill="#ffd000">
+            <path d="M2 4l3.5 13h13L22 4l-5.5 6L12 3 7.5 10 2 4zm2.5 16h15v2h-15v-2z"/>
           </svg>
-          <svg id="iconPlay" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none;">
+          <span class="high-score-val" id="bestVal">0</span>
+        </div>
+        <div class="score-current-val" id="scoreVal">0</div>
+        <div id="comboGroup" class="combo-pill-badge" style="display: none;">
+          <svg viewBox="0 0 24 24" width="12" height="12" fill="#ffd000">
+            <path d="M12 2c1.5 3 4.5 5 4.5 9 0 3.59-2.91 6.5-6.5 6.5S3.5 14.59 3.5 11c0-2.5 1.5-4.5 3-6 0 2 1.5 3.5 3 3.5.5-2 1-4.5 2.5-6.5z"/>
+          </svg>
+          <span id="comboVal">0</span>
+        </div>
+        <div id="b2bBadge" class="b2b-active-badge" style="display: none;">B2B x1.5</div>
+      </div>
+    </header>
+
+    <!-- Sub-controls Bar with Square Pause Button on Left & Custom Tetris NEO Logo on Right -->
+    <div class="sub-controls-bar">
+      <div class="sub-controls-left">
+        <button id="btnPause" class="square-control-btn" aria-label="Pause Game" title="Pause Game (P or Esc)">
+          <svg id="iconPause" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5">
+            <rect x="6" y="4" width="4" height="16" rx="1" fill="currentColor"/>
+            <rect x="14" y="4" width="4" height="16" rx="1" fill="currentColor"/>
+          </svg>
+          <svg id="iconPlay" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" style="display:none;">
             <polygon points="6 4 20 12 6 20"></polygon>
           </svg>
         </button>
-        <button id="btnSound" class="top-control-btn" aria-label="Toggle Sound" title="Toggle Sound">
-          <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <button id="btnSound" class="square-control-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
           </svg>
-          <svg id="iconSoundOff" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon>
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
         </button>
-      </div>
-    </header>
-
-    <!-- Main Game Area: Flanked by HOLD on Left and NEXT on Right -->
-    <div class="game-main">
-      <!-- Left Flank: HOLD Box -->
-      <aside class="flank-panel flank-left">
-        <div class="flank-card hold-card">
-          <div class="flank-title">HOLD</div>
-          <div class="flank-canvas-wrap">
-            <canvas id="holdCanvas" width="90" height="70"></canvas>
-            <canvas id="mobileHoldCanvas" width="56" height="42" style="display:none;"></canvas>
-          </div>
-          <div class="flank-hint">PRESS <strong>C</strong></div>
-        </div>
-      </aside>
-
-      <!-- Center Board -->
-      <div class="board-container" id="boardContainer">
-        <canvas id="boardCanvas"></canvas>
-
-        <!-- Overlays -->
-        <div class="modal-overlay" id="startOverlay">
-          <div class="modal-card">
-            <h2 class="modal-title">Tetris <span class="logo-neo">NEO</span></h2>
-            <p class="modal-desc">Classic line-clearing puzzle</p>
-            <div class="controls-guide">
-              <div class="guide-row"><span>← / → or A / D</span><span>Move</span></div>
-              <div class="guide-row"><span>↑ or W / X</span><span>Rotate</span></div>
-              <div class="guide-row"><span>↓ or S</span><span>Soft Drop</span></div>
-              <div class="guide-row"><span>Space</span><span>Hard Drop</span></div>
-              <div class="guide-row"><span>C / Shift</span><span>Hold</span></div>
-            </div>
-            <button id="btnStart" class="btn btn-primary">START GAME</button>
-          </div>
-        </div>
-
-        <div class="modal-overlay" id="pauseOverlay" style="display: none;">
-          <div class="modal-card">
-            <h2 class="modal-title">PAUSED</h2>
-            <p class="modal-desc">System suspended</p>
-            <button id="btnResume" class="btn btn-primary">RESUME</button>
-            <button id="btnRestartP" class="btn btn-secondary">RESTART</button>
-          </div>
-        </div>
-
-        <div class="modal-overlay" id="gameOverOverlay" style="display: none;">
-          <div class="modal-card">
-            <h2 class="modal-title">GAME OVER</h2>
-            <div id="newBestBadge" class="new-best-badge" style="display: none;">NEW HIGH SCORE!</div>
-            <div class="go-score-box">
-              <div class="go-stat"><span class="go-lbl">SCORE</span><span class="go-val" id="goScore">0</span></div>
-              <div class="go-stat"><span class="go-lbl">LINES</span><span class="go-val" id="goLines">0</span></div>
-              <div class="go-stat"><span class="go-lbl">LEVEL</span><span class="go-val" id="goLevel">1</span></div>
-            </div>
-            <button id="btnPlayAgain" class="btn btn-primary">PLAY AGAIN</button>
-          </div>
-        </div>
+        <button id="btnToggleGamepad" class="square-control-btn" aria-label="Toggle Controller" title="Toggle Touch Controller">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="12" rx="4"/>
+            <path d="M6 12h4M8 10v4"/>
+            <circle cx="17" cy="10" r="1" fill="currentColor"/>
+            <circle cx="15" cy="13" r="1" fill="currentColor"/>
+          </svg>
+        </button>
       </div>
 
-      <!-- Right Flank: NEXT Box -->
-      <aside class="flank-panel flank-right">
-        <div class="flank-card next-card">
-          <div class="flank-title">NEXT</div>
-          <div class="flank-canvas-wrap next-canvas-stack">
-            <canvas id="nextCanvas0" width="90" height="70"></canvas>
-            <canvas id="nextCanvas1" width="75" height="54"></canvas>
-            <canvas id="nextCanvas2" width="75" height="54"></canvas>
-            <canvas id="mobileNextCanvas" width="56" height="42" style="display:none;"></canvas>
-          </div>
+      <!-- Custom-Made Futuristic Sci-Fi TETRIS NEO Logo -->
+      <div class="tetris-neo-brand-logo" title="Tetris NEO">
+        <div class="brand-logo-emblem">
+          <svg viewBox="0 0 26 26" width="20" height="20" fill="none">
+            <defs>
+              <linearGradient id="neonLogoGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#00f0ff"/>
+                <stop offset="100%" stop-color="#3b82f6"/>
+              </linearGradient>
+              <linearGradient id="neonLogoGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#d946ef"/>
+                <stop offset="100%" stop-color="#8b5cf6"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="3" width="6.5" height="6.5" rx="1.5" fill="url(#neonLogoGrad1)"/>
+            <rect x="9.75" y="3" width="6.5" height="6.5" rx="1.5" fill="url(#neonLogoGrad1)"/>
+            <rect x="17.5" y="3" width="6.5" height="6.5" rx="1.5" fill="url(#neonLogoGrad1)"/>
+            <rect x="9.75" y="10.75" width="6.5" height="6.5" rx="1.5" fill="url(#neonLogoGrad2)"/>
+            <rect x="9.75" y="18" width="6.5" height="6.5" rx="1.5" fill="url(#neonLogoGrad2)"/>
+          </svg>
         </div>
-      </aside>
+        <div class="brand-logo-text-wrap">
+          <span class="brand-title-tetris">TETRIS</span>
+          <span class="brand-badge-neo">NEO</span>
+        </div>
+      </div>
     </div>
 
-    <!-- Nintendo Handheld Style Touch Controller -->
+    <!-- Main Game Stage: Flanked HOLD (left) + CYBER-BOARD (center) + Flanked NEXT (right) -->
+    <main class="game-main-stage">
+      <!-- Left: HOLD Box (Docked Cyber Pod) -->
+      <aside class="flank-box flank-hold">
+        <div class="flank-bracket bracket-tl"></div>
+        <div class="flank-bracket bracket-bl"></div>
+        <div class="flank-title"><span class="flank-tag">01</span>HOLD</div>
+        <div class="flank-canvas-wrap">
+          <canvas id="holdCanvas" width="80" height="65"></canvas>
+        </div>
+        <div class="shortcut-hint-small">C</div>
+        <div class="flank-conduit-mount mount-to-board-left"></div>
+      </aside>
+
+      <!-- Center: Board Container with Glowing Frame, Sci-Fi Cyber-Citadel Crown & Base -->
+      <div class="board-container" id="boardContainer">
+        <!-- 1. Special Sci-Fi Cyber-Citadel Crown (Inspired by Screenshot 2) -->
+        <div class="board-cyber-crown">
+          <!-- Left Telemetry Spire Tower -->
+          <div class="crown-tower tower-left">
+            <div class="beacon-node beacon-cyan"></div>
+            <div class="tower-pylon"></div>
+            <div class="tower-label">SYS-01</div>
+          </div>
+
+          <!-- Center Synth-Sun Citadel Apex -->
+          <div class="crown-apex-center">
+            <!-- Backlit Megacity Skyline Silhouette -->
+            <div class="crown-skyline">
+              <div class="skyline-tower st-1"></div>
+              <div class="skyline-tower st-2"></div>
+              <div class="skyline-tower st-3"></div>
+              <div class="skyline-tower st-4"></div>
+              <div class="skyline-tower st-5"></div>
+            </div>
+            <!-- Radiant Quantum Synth-Sun & Core -->
+            <div class="synth-sun-wrap">
+              <div class="synth-sun-corona"></div>
+              <div class="synth-sun-orb"></div>
+              <div class="synth-gyro ring-1"></div>
+              <div class="synth-gyro ring-2"></div>
+            </div>
+            <div class="crown-hud-marquee">
+              <span class="hud-pulse-dot"></span>
+              <span class="hud-marquee-text">NEO CORE // ONLINE</span>
+              <span class="hud-pulse-dot"></span>
+            </div>
+          </div>
+
+          <!-- Right Telemetry Spire Tower -->
+          <div class="crown-tower tower-right">
+            <div class="beacon-node beacon-amber"></div>
+            <div class="tower-pylon"></div>
+            <div class="tower-label">PWR-88</div>
+          </div>
+        </div>
+
+        <!-- 2. Cyberpunk Chassis Corner Brackets & Bezel Conduits -->
+        <div class="cyber-chassis-bracket bracket-tl"></div>
+        <div class="cyber-chassis-bracket bracket-tr"></div>
+        <div class="cyber-chassis-bracket bracket-bl"></div>
+        <div class="cyber-chassis-bracket bracket-br"></div>
+
+        <!-- Left Bezel Energy Rail -->
+        <div class="chassis-side-rail rail-left">
+          <div class="rail-laser-glow"></div>
+          <div class="bezel-telemetry">
+            <span class="bezel-code">PWR 99%</span>
+            <div class="mini-eq-bars">
+              <span class="eq-bar bar-1"></span>
+              <span class="eq-bar bar-2"></span>
+              <span class="eq-bar bar-3"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Bezel Energy Rail -->
+        <div class="chassis-side-rail rail-right">
+          <div class="rail-laser-glow"></div>
+          <div class="bezel-telemetry">
+            <span class="bezel-code">144Hz</span>
+            <div class="mini-eq-bars">
+              <span class="eq-bar bar-1"></span>
+              <span class="eq-bar bar-2"></span>
+              <span class="eq-bar bar-3"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Playing Field Canvas & Overlays -->
+        <div class="board-canvas-wrapper">
+          <canvas id="boardCanvas"></canvas>
+
+          <!-- Overlays -->
+          <div class="modal-overlay" id="startOverlay">
+            <div class="modal-card">
+              <!-- Custom-Made Futuristic Sci-Fi TETRIS NEO Logo (Splash Screen) -->
+              <div class="splash-brand-logo" aria-label="Tetris NEO">
+                <div class="splash-logo-emblem">
+                  <svg viewBox="0 0 26 26" width="34" height="34" fill="none">
+                    <defs>
+                      <linearGradient id="splashLogoGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#00f0ff"/>
+                        <stop offset="100%" stop-color="#3b82f6"/>
+                      </linearGradient>
+                      <linearGradient id="splashLogoGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#d946ef"/>
+                        <stop offset="100%" stop-color="#8b5cf6"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="2" y="3" width="6.5" height="6.5" rx="1.5" fill="url(#splashLogoGrad1)"/>
+                    <rect x="9.75" y="3" width="6.5" height="6.5" rx="1.5" fill="url(#splashLogoGrad1)"/>
+                    <rect x="17.5" y="3" width="6.5" height="6.5" rx="1.5" fill="url(#splashLogoGrad1)"/>
+                    <rect x="9.75" y="10.75" width="6.5" height="6.5" rx="1.5" fill="url(#splashLogoGrad2)"/>
+                    <rect x="9.75" y="18" width="6.5" height="6.5" rx="1.5" fill="url(#splashLogoGrad2)"/>
+                  </svg>
+                </div>
+                <div class="splash-logo-text-wrap">
+                  <span class="splash-title-tetris">TETRIS</span>
+                  <span class="splash-badge-neo">NEO</span>
+                </div>
+              </div>
+              <p class="modal-desc">Classic line-clearing puzzle</p>
+              <div class="controls-guide keyboard-guide">
+                <div class="guide-row"><span>← / → or A / D</span><span>Move</span></div>
+                <div class="guide-row"><span>↑ or W / X</span><span>Rotate</span></div>
+                <div class="guide-row"><span>↓ or S</span><span>Soft Drop</span></div>
+                <div class="guide-row"><span>Space</span><span>Hard Drop</span></div>
+                <div class="guide-row"><span>C / Shift</span><span>Hold</span></div>
+              </div>
+              <div class="controls-guide touch-guide" style="display: none;">
+                <div class="guide-row"><span>D-Pad</span><span>Move & Soft Drop</span></div>
+                <div class="guide-row"><span>A / B</span><span>Rotate CW / CCW</span></div>
+                <div class="guide-row"><span>DROP</span><span>Instant Hard Drop</span></div>
+                <div class="guide-row"><span>HOLD</span><span>Hold Piece</span></div>
+              </div>
+              <button id="btnStart" class="btn btn-primary">START GAME</button>
+            </div>
+          </div>
+
+          <div class="modal-overlay" id="pauseOverlay" style="display: none;">
+            <div class="modal-card">
+              <h2 class="modal-title">PAUSED</h2>
+              <p class="modal-desc">System suspended</p>
+              <button id="btnResume" class="btn btn-primary">RESUME</button>
+              <button id="btnRestartP" class="btn btn-secondary">RESTART</button>
+            </div>
+          </div>
+
+          <div class="modal-overlay" id="gameOverOverlay" style="display: none;">
+            <div class="modal-card">
+              <h2 class="modal-title">GAME OVER</h2>
+              <div id="newBestBadge" class="new-best-badge" style="display: none;">NEW HIGH SCORE!</div>
+              <div class="go-score-box">
+                <div class="go-stat"><span class="go-lbl">SCORE</span><span class="go-val" id="goScore">0</span></div>
+                <div class="go-stat"><span class="go-lbl">LINES</span><span class="go-val" id="goLines">0</span></div>
+                <div class="go-stat"><span class="go-lbl">LEVEL</span><span class="go-val" id="goLevel">1</span></div>
+              </div>
+              <button id="btnPlayAgain" class="btn btn-primary">PLAY AGAIN</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Bottom Cyber Reactor Base (Mechanical Foundation) -->
+        <div class="board-cyber-base">
+          <div class="base-exhaust-vent vent-left">
+            <div class="vent-fin"></div>
+            <div class="vent-fin"></div>
+            <div class="vent-fin"></div>
+          </div>
+          <div class="base-power-manifold">
+            <span class="manifold-status-node"></span>
+            <span class="manifold-text">QUANTUM CONTAINMENT ACTIVE</span>
+          </div>
+          <div class="base-exhaust-vent vent-right">
+            <div class="vent-fin"></div>
+            <div class="vent-fin"></div>
+            <div class="vent-fin"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: NEXT Box (Docked Cyber Pod) -->
+      <aside class="flank-box flank-next">
+        <div class="flank-conduit-mount mount-to-board-right"></div>
+        <div class="flank-bracket bracket-tr"></div>
+        <div class="flank-bracket bracket-br"></div>
+        <div class="flank-title"><span class="flank-tag">02</span>NEXT</div>
+        <div class="next-column-wrap">
+          <canvas id="nextCanvas0" width="80" height="60"></canvas>
+          <canvas id="nextCanvas1" width="68" height="48"></canvas>
+          <canvas id="nextCanvas2" width="68" height="48"></canvas>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Nintendo Handheld Style Touch Controller (Bigger, Fits Phone & iPad, No Emojis) -->
     <div class="nintendo-controller" id="nintendoController">
-      <!-- Left: Cross D-Pad -->
+      <!-- Left: Cross D-Pad with clean SVG arrows -->
       <div class="controller-dpad-section">
         <div class="dpad-cross" id="dpadCross">
           <button id="dpadUp" class="dpad-btn dpad-up" aria-label="Up (Inactive)">
-            <span class="dpad-arrow">▲</span>
+            <svg class="dpad-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <polygon points="12 6 5 18 19 18"/>
+            </svg>
           </button>
           <button id="dpadLeft" class="dpad-btn dpad-left" aria-label="Move Left">
-            <span class="dpad-arrow">◄</span>
+            <svg class="dpad-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <polygon points="6 12 18 5 18 19"/>
+            </svg>
           </button>
           <div class="dpad-center"></div>
           <button id="dpadRight" class="dpad-btn dpad-right" aria-label="Move Right">
-            <span class="dpad-arrow">►</span>
+            <svg class="dpad-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <polygon points="18 12 6 5 6 19"/>
+            </svg>
           </button>
           <button id="dpadDown" class="dpad-btn dpad-down" aria-label="Soft Drop">
-            <span class="dpad-arrow">▼</span>
+            <svg class="dpad-svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+              <polygon points="12 18 5 6 19 6"/>
+            </svg>
           </button>
         </div>
       </div>
@@ -182,7 +348,7 @@
         </div>
       </div>
 
-      <!-- Right: Action Buttons with generous ergonomic clearance -->
+      <!-- Right: Action Buttons (DROP, B, A) with SVG icons and ample ergonomic clearance -->
       <div class="controller-actions-section">
         <div class="action-buttons-cluster">
           <button id="btnHardDrop" class="action-btn btn-drop" aria-label="Hard Drop">
@@ -190,11 +356,17 @@
           </button>
           <button id="btnActionB" class="action-btn btn-b" aria-label="Rotate CCW (B)">
             <span class="btn-letter">B</span>
-            <span class="btn-sub">↺</span>
+            <svg class="btn-rot-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="1 4 1 10 7 10"/>
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>
+            </svg>
           </button>
           <button id="btnActionA" class="action-btn btn-a" aria-label="Rotate CW (A)">
             <span class="btn-letter">A</span>
-            <span class="btn-sub">↻</span>
+            <svg class="btn-rot-svg" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
           </button>
         </div>
       </div>
