@@ -570,41 +570,51 @@
       return Array.from({ length: TOTAL_ROWS }, () => Array(COLS).fill(null));
     }
 
-    // ─── Responsive Board Sizing (Guaranteed Zero Overlap on Mobile) ────────
+    // ─── Responsive Board Sizing (Guaranteed Zero Overlap & Smaller Mobile Canvas) ────────
     resize() {
       const container = document.getElementById('boardContainer');
       const gameMain = document.querySelector('.game-main');
       if (!container || !gameMain) return;
 
-      const isMobile = window.innerWidth <= 768 || document.body.classList.contains('touch-device');
+      const isTouch = ('ontouchstart' in window) ||
+                      (navigator.maxTouchPoints > 0) ||
+                      (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+                      document.body.classList.contains('touch-device');
+      const isMobile = window.innerWidth <= 600;
+      const isTablet = (window.innerWidth > 600 && window.innerWidth <= 1024) || (isTouch && window.innerWidth > 600);
 
-      const header = document.querySelector('.header');
-      const mobileStats = document.querySelector('.mobile-stats-bar');
+      const topBar = document.querySelector('.top-stat-bar');
       const controller = document.getElementById('nintendoController');
 
-      let externalH = 0;
-      if (header && window.getComputedStyle(header).display !== 'none') {
-        externalH += header.offsetHeight;
-      }
-      if (mobileStats && window.getComputedStyle(mobileStats).display !== 'none') {
-        externalH += mobileStats.offsetHeight + 4;
-      }
+      let topH = topBar ? topBar.offsetHeight : 70;
+      let ctrlH = 0;
       if (controller && window.getComputedStyle(controller).display !== 'none') {
-        externalH += controller.offsetHeight + 4;
+        ctrlH = controller.offsetHeight || (isTablet ? 220 : 165);
       }
-      externalH += (isMobile ? 12 : 24);
 
-      const mainH = gameMain.clientHeight;
-      const maxSafeH = Math.max(120, window.innerHeight - externalH);
-      let availH = mainH > 60 ? Math.min(mainH - 8, maxSafeH) : maxSafeH;
-      availH = Math.max(120, availH);
+      // Reserve space for top stat bar, controller, container margins/paddings
+      const paddingAndGaps = (isMobile ? 18 : 28);
+      const totalReservedH = topH + ctrlH + paddingAndGaps;
+      const maxAvailH = Math.max(160, window.innerHeight - totalReservedH);
 
-      let availW = isMobile
-        ? Math.min(window.innerWidth - 14, (gameMain.clientWidth > 40 ? gameMain.clientWidth - 8 : window.innerWidth - 14))
-        : Math.min(480, gameMain.clientWidth - 470);
-      if (availW < 140) availW = Math.max(120, window.innerWidth - 20);
+      // Mobile canvas sizing: User requested "make the canvas a bit smaller"
+      // Cap height to ~44% of viewport on phone and ~48% on tablet
+      let availH = maxAvailH;
+      if (isMobile) {
+        availH = Math.min(availH, window.innerHeight * 0.44, 380);
+      } else if (isTablet) {
+        availH = Math.min(availH, window.innerHeight * 0.48, 520);
+      } else {
+        availH = Math.min(availH, window.innerHeight * 0.68, 680);
+      }
+      availH = Math.max(160, availH);
 
-      // Desired 1:2 ratio (10 cols, 20 rows)
+      // Width calculation accounting for flanking panels
+      const flankW = isMobile ? 62 : (isTablet ? 100 : 120);
+      const flankGaps = (isMobile ? 16 : 28);
+      const availW = Math.max(80, window.innerWidth - (flankW * 2 + flankGaps));
+
+      // Calculate board dimensions preserving 1:2 ratio (10 cols, 20 rows)
       let h = availH;
       let w = Math.floor(h / 2);
       if (w > availW) {
@@ -612,7 +622,6 @@
         h = w * 2;
       }
 
-      // Strictly integer cellPx ensuring canvas never spills over
       this.cellPx = Math.max(8, Math.floor(h / ROWS));
       this.boardWidth = this.cellPx * COLS;
       this.boardHeight = this.cellPx * ROWS;
@@ -624,14 +633,19 @@
       this.boardCanvas.style.height = this.boardHeight + 'px';
       this.boardCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Previews setup with larger desktop dimensions
-      this.setupMiniCanvas(this.holdCanvas, 130, 95);
-      this.setupMiniCanvas(this.mobileHoldCanvas, 56, 42);
-      this.setupMiniCanvas(this.mobileNextCanvas, 56, 42);
+      // Setup mini canvases inside flank panels
+      const miniW = isMobile ? 56 : (isTablet ? 86 : 96);
+      const miniH = isMobile ? 44 : (isTablet ? 64 : 72);
+      const subMiniW = isMobile ? 48 : (isTablet ? 74 : 82);
+      const subMiniH = isMobile ? 36 : (isTablet ? 54 : 60);
 
-      if (this.nextCanvases[0]) this.setupMiniCanvas(this.nextCanvases[0], 130, 95);
-      if (this.nextCanvases[1]) this.setupMiniCanvas(this.nextCanvases[1], 105, 72);
-      if (this.nextCanvases[2]) this.setupMiniCanvas(this.nextCanvases[2], 105, 72);
+      this.setupMiniCanvas(this.holdCanvas, miniW, miniH);
+      this.setupMiniCanvas(this.mobileHoldCanvas, miniW, miniH);
+      this.setupMiniCanvas(this.mobileNextCanvas, miniW, miniH);
+
+      if (this.nextCanvases[0]) this.setupMiniCanvas(this.nextCanvases[0], miniW, miniH);
+      if (this.nextCanvases[1]) this.setupMiniCanvas(this.nextCanvases[1], subMiniW, subMiniH);
+      if (this.nextCanvases[2]) this.setupMiniCanvas(this.nextCanvases[2], subMiniW, subMiniH);
 
       this.drawPreviews();
     }
@@ -1699,8 +1713,10 @@
 
       const pw = maxC - minC + 1;
       const ph = maxR - minR + 1;
-      // Large crisp cell sizing for preview boxes (up to 24px)
-      const cs = Math.min(Math.floor((width - 16) / pw), Math.floor((height - 16) / ph), 24);
+      // Adaptive cell sizing and padding for flank panels
+      const pad = width < 70 ? 8 : 14;
+      const maxCs = width < 70 ? 14 : 24;
+      const cs = Math.min(Math.floor((width - pad) / pw), Math.floor((height - pad) / ph), maxCs);
 
       const baseOffsetX = Math.floor((width - pw * cs) / 2) - minC * cs;
       const baseOffsetY = Math.floor((height - ph * cs) / 2) - minR * cs;
@@ -1772,7 +1788,7 @@
         if (cv0) {
           const w0 = parseInt(cv0.style.width, 10) || 130;
           const h0 = parseInt(cv0.style.height, 10) || 95;
-          const shiftY0 = (1 - ease) * 18;
+          const shiftY0 = (1 - ease) * (h0 * 0.18);
           const scale0 = 0.92 + 0.08 * ease;
           const alpha0 = 0.65 + 0.35 * ease;
           this.drawMiniPiece(cv0.getContext('2d'), this.nextQueue[0], w0, h0, { shiftY: shiftY0, scale: scale0, alpha: alpha0 });
@@ -1783,7 +1799,7 @@
         if (cv1) {
           const w1 = parseInt(cv1.style.width, 10) || 105;
           const h1 = parseInt(cv1.style.height, 10) || 72;
-          const shiftY1 = (1 - ease) * 14;
+          const shiftY1 = (1 - ease) * (h1 * 0.16);
           const alpha1 = 0.75 + 0.25 * ease;
           this.drawMiniPiece(cv1.getContext('2d'), this.nextQueue[1], w1, h1, { shiftY: shiftY1, alpha: alpha1 });
         }
@@ -1793,7 +1809,7 @@
         if (cv2) {
           const w2 = parseInt(cv2.style.width, 10) || 105;
           const h2 = parseInt(cv2.style.height, 10) || 72;
-          const shiftY2 = (1 - ease) * 12;
+          const shiftY2 = (1 - ease) * (h2 * 0.15);
           const scale2 = 0.85 + 0.15 * ease;
           const alpha2 = 0.25 + 0.75 * ease;
           this.drawMiniPiece(cv2.getContext('2d'), this.nextQueue[2], w2, h2, { shiftY: shiftY2, scale: scale2, alpha: alpha2 });

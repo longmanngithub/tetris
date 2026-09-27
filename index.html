@@ -16,82 +16,77 @@
 
   <div class="game-container">
     <!-- Top Header -->
-    <header class="header">
-      <div class="header-left">
-        <h1 class="logo">Tetris <span class="logo-neo">NEO</span></h1>
+    <!-- Top Header Bar (Inspired by Reference UI: LINES, LEVEL, SCORE with Crown) -->
+    <header class="top-stat-bar">
+      <!-- 1. LINES Card -->
+      <div class="stat-card stat-card-lines">
+        <span class="stat-card-label">LINES</span>
+        <span class="stat-card-value" id="linesVal">0</span>
+        <span id="mLines" style="display:none;">0</span>
       </div>
-      <div class="header-right">
-        <button id="btnSound" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
-          <svg id="iconSoundOn" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+
+      <!-- 2. LEVEL Card -->
+      <div class="stat-card stat-card-level">
+        <span class="stat-card-label">LEVEL</span>
+        <span class="stat-card-value" id="levelVal">1</span>
+        <span id="mLevel" style="display:none;">1</span>
+      </div>
+
+      <!-- 3. SCORE & HIGH SCORE Card (Elevated Feature Card with Crown) -->
+      <div class="stat-card stat-card-score">
+        <div class="score-best-row">
+          <span class="crown-icon">👑</span>
+          <span class="best-score-text" id="bestVal">0</span>
+        </div>
+        <div class="score-current-row">
+          <span class="current-score-text" id="scoreVal">0</span>
+          <span id="mScore" style="display:none;">0</span>
+        </div>
+        <div class="stat-badges-row">
+          <div id="comboGroup" class="combo-pill" style="display:none;">
+            <span id="comboVal">0</span>x COMBO
+          </div>
+          <span id="mComboBadge" style="display:none;">🔥 <span id="mComboVal">0</span></span>
+          <div id="b2bBadge" class="b2b-active-badge" style="display:none;">B2B x1.5</div>
+        </div>
+      </div>
+
+      <!-- 4. Quick Action Controls: Pause & Sound -->
+      <div class="top-controls">
+        <button id="btnPause" class="top-control-btn" aria-label="Pause Game" title="Pause Game (P or Esc)">
+          <svg id="iconPause" viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+            <rect x="5" y="4" width="4" height="16" rx="1.5"></rect>
+            <rect x="15" y="4" width="4" height="16" rx="1.5"></rect>
+          </svg>
+          <svg id="iconPlay" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:none;">
+            <polygon points="6 4 20 12 6 20"></polygon>
+          </svg>
+        </button>
+        <button id="btnSound" class="top-control-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg id="iconSoundOn" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
           </svg>
-          <svg id="iconSoundOff" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <svg id="iconSoundOff" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
             <line x1="23" y1="9" x2="17" y2="15"></line>
             <line x1="17" y1="9" x2="23" y2="15"></line>
           </svg>
         </button>
-        <button id="btnPause" class="icon-btn" aria-label="Pause Game" title="Pause Game (P or Esc)">
-          <svg id="iconPause" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-            <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-          </svg>
-          <svg id="iconPlay" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" style="display:none;">
-            <polygon points="6 4 20 12 6 20"></polygon>
-          </svg>
-        </button>
       </div>
     </header>
 
-    <!-- Mobile / Touch Top Summary Bar -->
-    <div class="mobile-stats-bar">
-      <div class="m-stat-box">
-        <span class="m-stat-label">HOLD</span>
-        <canvas id="mobileHoldCanvas" width="56" height="42"></canvas>
-      </div>
-      <div class="m-stat-center">
-        <div class="m-stat-item">
-          <span class="m-stat-label">SCORE</span>
-          <span class="m-stat-value" id="mScore">0</span>
-        </div>
-        <div class="m-stat-sub">
-          <span>LVL <strong id="mLevel">1</strong></span>
-          <span>LINES <strong id="mLines">0</strong></span>
-          <span id="mComboBadge" style="display: none; color: #ffd000; font-weight: 800;">🔥 <strong id="mComboVal">0</strong></span>
-        </div>
-      </div>
-      <div class="m-stat-box">
-        <span class="m-stat-label">NEXT</span>
-        <canvas id="mobileNextCanvas" width="56" height="42"></canvas>
-      </div>
-    </div>
-
-    <!-- Main Game Area -->
+    <!-- Main Game Area: Flanked by HOLD on Left and NEXT on Right -->
     <div class="game-main">
-      <!-- Left Panel (Desktop) -->
-      <aside class="side-panel left-panel">
-        <div class="card hold-card">
-          <div class="card-title">HOLD</div>
-          <div class="canvas-wrap">
-            <canvas id="holdCanvas" width="130" height="95"></canvas>
+      <!-- Left Flank: HOLD Box -->
+      <aside class="flank-panel flank-left">
+        <div class="flank-card hold-card">
+          <div class="flank-title">HOLD</div>
+          <div class="flank-canvas-wrap">
+            <canvas id="holdCanvas" width="90" height="70"></canvas>
+            <canvas id="mobileHoldCanvas" width="56" height="42" style="display:none;"></canvas>
           </div>
-          <div class="shortcut-hint">Press <strong>C</strong></div>
-        </div>
-        <div class="card stats-card">
-          <div class="stat-group">
-            <span class="stat-label">SCORE</span>
-            <span class="stat-value" id="scoreVal">0</span>
-          </div>
-          <div class="stat-group">
-            <span class="stat-label">HIGH SCORE</span>
-            <span class="stat-value highlight" id="bestVal">0</span>
-          </div>
-          <div class="stat-group combo-group" id="comboGroup" style="display: none;">
-            <span class="stat-label">COMBO CHAIN</span>
-            <span class="stat-value combo-val" id="comboVal">0</span>
-          </div>
-          <div id="b2bBadge" class="b2b-active-badge" style="display: none;">B2B ACTIVE x1.5</div>
+          <div class="flank-hint">PRESS <strong>C</strong></div>
         </div>
       </aside>
 
@@ -138,24 +133,15 @@
         </div>
       </div>
 
-      <!-- Right Panel (Desktop) -->
-      <aside class="side-panel right-panel">
-        <div class="card next-card">
-          <div class="card-title">NEXT</div>
-          <div class="next-canvas-wrap">
-            <canvas id="nextCanvas0" width="130" height="95"></canvas>
-            <canvas id="nextCanvas1" width="105" height="72"></canvas>
-            <canvas id="nextCanvas2" width="105" height="72"></canvas>
-          </div>
-        </div>
-        <div class="card level-card">
-          <div class="stat-group">
-            <span class="stat-label">LEVEL</span>
-            <span class="stat-value" id="levelVal">1</span>
-          </div>
-          <div class="stat-group">
-            <span class="stat-label">LINES</span>
-            <span class="stat-value" id="linesVal">0</span>
+      <!-- Right Flank: NEXT Box -->
+      <aside class="flank-panel flank-right">
+        <div class="flank-card next-card">
+          <div class="flank-title">NEXT</div>
+          <div class="flank-canvas-wrap next-canvas-stack">
+            <canvas id="nextCanvas0" width="90" height="70"></canvas>
+            <canvas id="nextCanvas1" width="75" height="54"></canvas>
+            <canvas id="nextCanvas2" width="75" height="54"></canvas>
+            <canvas id="mobileNextCanvas" width="56" height="42" style="display:none;"></canvas>
           </div>
         </div>
       </aside>
